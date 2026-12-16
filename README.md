@@ -1,11 +1,8 @@
 # Karaoke For Jellyfin
 
-[![Docker Build](https://github.com/your-username/karaoke-for-jellyfin/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/your-username/karaoke-for-jellyfin/actions/workflows/docker-publish.yml)
-[![Docker Hub](https://img.shields.io/docker/pulls/mrorbitman/karaoke-for-jellyfin)](https://hub.docker.com/r/mrorbitman/karaoke-for-jellyfin)
-
 > [!NOTE]
 > This is a fork of [johnpc/karaoke-for-jellyfin](https://github.com/johnpc/karaoke-for-jellyfin), which does the heavy lifting. See [what this fork adds](#what-this-fork-adds).
-> The Docker Hub image is the original project's and doesn't include these additions, so build this fork from source as described in [Getting Started](#getting-started).
+> There is no ready-made Docker image of this fork; build it from source as described in [Getting Started](#getting-started).
 
 A web-based karaoke system that integrates with Jellyfin media server to provide karaoke functionality.
 
