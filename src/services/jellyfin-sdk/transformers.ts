@@ -31,23 +31,12 @@ function transformArtist(item: BaseItemDto, baseUrl: string): Artist | null {
 }
 
 /**
- * Transform Jellyfin audio items to our MediaItem format,
- * filtering to only songs with lyrics
+ * Transform Jellyfin audio items to our MediaItem format
  */
 export function transformMediaItems(items: BaseItemDto[]): MediaItem[] {
-  const transformed = items
+  return items
     .map(item => transformMediaItem(item))
     .filter(Boolean) as MediaItem[];
-
-  return transformed.filter(item => {
-    const hasLyrics = item.hasLyrics === true;
-    if (!hasLyrics) {
-      console.log(
-        `Filtering out "${item.title}" by ${item.artist} - no lyrics available`
-      );
-    }
-    return hasLyrics;
-  });
 }
 
 function transformMediaItem(item: BaseItemDto): MediaItem | null {

@@ -45,8 +45,15 @@ describe("socketHandlers", () => {
         setCurrentSong: vi.fn(),
         setPlaybackState: vi.fn(),
         setError: vi.fn(),
+        setAppMode: vi.fn(),
         songCompletedHandlerRef: { current: null },
       };
+    });
+
+    it("stores the mode the server announces", () => {
+      setupSessionHandlers(mockSocket, setters);
+      mockSocket.handlers["app-mode-changed"]("jukebox");
+      expect(setters.setAppMode).toHaveBeenCalledWith("jukebox");
     });
 
     it("registers all expected event handlers", () => {

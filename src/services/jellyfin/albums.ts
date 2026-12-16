@@ -1,15 +1,18 @@
 // Album search and album song listing
 import { MediaItem, Album } from "@/types";
+import { lyricsRequired } from "@/lib/appMode";
+import { EVERYTHING } from "./types";
 import type {
   JellyfinContext,
   JellyfinAlbumSearchResponse,
   JellyfinSearchResponse,
 } from "./types";
 import { transformAlbums, transformMediaItems } from "./transforms";
+import { getLyricLibrary } from "./lyricLibrary";
 import { jellyfinJsonHeaders } from "./auth-header";
 
 /**
- * Search for albums by name
+ * Search for albums by name; in karaoke mode, only those with lyrics
  */
 export async function searchAlbums(
   ctx: JellyfinContext,
@@ -26,8 +29,7 @@ export async function searchAlbums(
       searchTerm: query,
       includeItemTypes: "MusicAlbum",
       recursive: "true",
-      limit: limit.toString(),
-      startIndex: startIndex.toString(),
+      limit: EVERYTHING,
       userId: ctx.userId,
       fields: "Artists,ProductionYear,Genres,ImageTags,ChildCount",
       sortBy: "SortName",
@@ -55,7 +57,12 @@ export async function searchAlbums(
     const albums = transformAlbums(data.Items || [], ctx.baseUrl);
     console.log(`Transformed ${albums.length} albums`);
 
-    return albums;
+    const albumIds = lyricsRequired()
+      ? (await getLyricLibrary(ctx)).albumIds
+      : null;
+    return albums
+      .filter(album => !albumIds || albumIds.has(album.jellyfinId))
+      .slice(startIndex, startIndex + limit);
   } catch (error) {
     console.error("Jellyfin album search error:", error);
     throw error;
@@ -63,7 +70,7 @@ export async function searchAlbums(
 }
 
 /**
- * Get all songs by a specific album ID
+ * Get all songs by a specific album ID; in karaoke mode, only those with lyrics
  */
 export async function getSongsByAlbumId(
   ctx: JellyfinContext,
@@ -80,10 +87,9 @@ export async function getSongsByAlbumId(
       includeItemTypes: "Audio",
       recursive: "true",
       parentId: albumId,
-      limit: limit.toString(),
-      startIndex: startIndex.toString(),
+      limit: EVERYTHING,
       userId: ctx.userId,
-      fields: "Artists,Album,RunTimeTicks",
+      fields: "Artists,Album,RunTimeTicks,HasLyrics",
       sortBy: "IndexNumber,SortName",
       sortOrder: "Ascending",
     });
@@ -111,7 +117,10 @@ export async function getSongsByAlbumId(
     const songs = transformMediaItems(data.Items || [], ctx.baseUrl);
     console.log(`Transformed ${songs.length} songs`);
 
-    return songs;
+    const needLyrics = lyricsRequired();
+    return songs
+      .filter(song => song.hasLyrics || !needLyrics)
+      .slice(startIndex, startIndex + limit);
   } catch (error) {
     console.error("Jellyfin get songs by album error:", error);
     throw error;

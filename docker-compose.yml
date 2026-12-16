@@ -1,7 +1,7 @@
 version: "3.8"
 services:
   karaoke-app:
-    image: mrorbitman/karaoke-for-jellyfin:latest
+    build: .
     ports:
       - 3967:3000
     environment:
@@ -28,5 +28,9 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - HOSTNAME=0.0.0.0
+    volumes:
+      # Keeps the Karaoke/Jukebox choice when the container is replaced
+      - settings:/app/data
     restart: always
-networks: {}
+volumes:
+  settings:

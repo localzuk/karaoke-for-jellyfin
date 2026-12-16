@@ -773,6 +773,14 @@ describe("JellyfinService", () => {
   });
 
   describe("searchAlbums", () => {
+    // Jukebox mode lists everything; see library-mode.test.ts for karaoke
+    beforeEach(() => {
+      globalThis.getKaraokeAppMode = () => "jukebox";
+    });
+    afterEach(() => {
+      globalThis.getKaraokeAppMode = undefined;
+    });
+
     beforeEach(async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -858,27 +866,17 @@ describe("JellyfinService", () => {
         "Album search failed: 500"
       );
     });
-
-    it("should pass pagination parameters", async () => {
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ Items: [], TotalRecordCount: 0 }),
-      } as Response);
-
-      await service.searchAlbums("test", 20, 5);
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("limit=20"),
-        expect.any(Object)
-      );
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("startIndex=5"),
-        expect.any(Object)
-      );
-    });
   });
 
   describe("getSongsByAlbumId", () => {
+    // Jukebox mode lists everything; see library-mode.test.ts for karaoke
+    beforeEach(() => {
+      globalThis.getKaraokeAppMode = () => "jukebox";
+    });
+    afterEach(() => {
+      globalThis.getKaraokeAppMode = undefined;
+    });
+
     beforeEach(async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -951,24 +949,6 @@ describe("JellyfinService", () => {
 
       await expect(service.getSongsByAlbumId("bad-id")).rejects.toThrow(
         "Get songs by album failed: 404"
-      );
-    });
-
-    it("should support pagination", async () => {
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ Items: [], TotalRecordCount: 0 }),
-      } as Response);
-
-      await service.getSongsByAlbumId("album1", 10, 5);
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("limit=10"),
-        expect.any(Object)
-      );
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("startIndex=5"),
-        expect.any(Object)
       );
     });
   });

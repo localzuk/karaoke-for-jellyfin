@@ -42,7 +42,7 @@ export function SearchHeader(props: SearchHeaderProps) {
   } = props;
 
   return (
-    <div className="p-4 bg-white border-b border-gray-200">
+    <div className="p-4 bg-surface border-b border-gray-200">
       {/* Back button for artist/album songs view */}
       {activeTab === "search" &&
         artistViewMode === "songs" &&

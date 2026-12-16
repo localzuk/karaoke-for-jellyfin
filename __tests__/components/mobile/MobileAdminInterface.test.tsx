@@ -129,6 +129,8 @@ describe("MobileAdminInterface", () => {
     userName: "Admin (Admin)",
     isConnected: true,
     error: null,
+    appMode: "karaoke" as const,
+    onModeChange: vi.fn(),
     onSkip: vi.fn(),
     onPlaybackControl: vi.fn(),
     onRemoveSong: vi.fn(),

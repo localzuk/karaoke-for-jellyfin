@@ -48,8 +48,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/server.js ./
 # Production-only node_modules (socket.io, jellyfin sdk, etc. — no dev deps)
 COPY --from=prod-deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 
-RUN mkdir -p /app/lyrics /app/media
-RUN chown nextjs:nodejs /app/lyrics /app/media
+# /app/data holds settings changed on the admin page; mount a volume to keep them
+RUN mkdir -p /app/lyrics /app/media /app/data
+RUN chown nextjs:nodejs /app/lyrics /app/media /app/data
 
 USER nextjs
 

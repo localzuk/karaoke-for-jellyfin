@@ -34,7 +34,7 @@ export function ReactionsPanel({ onReaction }: ReactionsPanelProps) {
               key={emoji}
               data-testid={`reaction-${emoji}`}
               onClick={() => handleTap(emoji)}
-              className={`w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-2xl transition-transform duration-200 active:bg-gray-100 ${
+              className={`w-12 h-12 rounded-full bg-surface shadow-lg flex items-center justify-center text-2xl transition-transform duration-200 active:bg-gray-100 ${
                 animatingEmoji === emoji ? "scale-125" : "scale-100"
               }`}
               type="button"
@@ -50,7 +50,7 @@ export function ReactionsPanel({ onReaction }: ReactionsPanelProps) {
         onClick={() => setIsOpen(!isOpen)}
         className={`w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl transition-all duration-200 ${
           isOpen
-            ? "bg-gray-700 text-white rotate-45"
+            ? "bg-neutral-700 text-white rotate-45"
             : "bg-purple-600 text-white"
         }`}
         aria-label={isOpen ? "Close reactions" : "Open reactions"}

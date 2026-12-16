@@ -3,7 +3,8 @@ import { PlaybackCommand } from "@/types";
 
 interface UseAudioHandlersParams {
   playbackControl: (command: PlaybackCommand) => void;
-  songEnded: () => void;
+  currentSongId?: string;
+  songEnded: (songId?: string) => void;
   updateLocalPlaybackState: (state: { currentTime: number }) => void;
   timeUpdateInterval: number;
 }
@@ -19,6 +20,7 @@ export function useAudioHandlers(
 ): UseAudioHandlersReturn {
   const {
     playbackControl,
+    currentSongId,
     songEnded,
     updateLocalPlaybackState,
     timeUpdateInterval,
@@ -36,8 +38,8 @@ export function useAudioHandlers(
 
   const handleSongEnded = useCallback(() => {
     console.log("Song ended naturally, notifying server");
-    songEnded();
-  }, [songEnded]);
+    songEnded(currentSongId);
+  }, [songEnded, currentSongId]);
 
   const handleTimeUpdate = useCallback(
     (currentTime: number) => {

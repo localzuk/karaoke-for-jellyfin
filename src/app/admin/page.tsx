@@ -18,6 +18,8 @@ export default function AdminPage() {
     currentSong,
     playbackState,
     error,
+    appMode,
+    changeAppMode,
     skipSong,
     playbackControl,
     removeSong,
@@ -84,6 +86,8 @@ export default function AdminPage() {
       userName={userName}
       isConnected={isConnected}
       error={error}
+      appMode={appMode}
+      onModeChange={changeAppMode}
       onSkip={skipSong}
       onPlaybackControl={playbackControl}
       onRemoveSong={removeSong}

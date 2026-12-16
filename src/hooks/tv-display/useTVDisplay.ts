@@ -98,6 +98,7 @@ export function useTVDisplay(): UseTVDisplayReturn {
   const { handleEmergencyStop, handleSongEnded, handleTimeUpdate } =
     useAudioHandlers({
       playbackControl,
+      currentSongId: currentSong?.id,
       songEnded,
       updateLocalPlaybackState,
       timeUpdateInterval: config.timeUpdateInterval,

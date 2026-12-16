@@ -19,6 +19,7 @@ export type {
   QueueItem,
   QueueItemStatus,
   QueueOperationResult,
+  AppMode,
   KaraokeSession,
   ConnectedUser,
   HostControls,

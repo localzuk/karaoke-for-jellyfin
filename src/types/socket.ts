@@ -1,6 +1,11 @@
 // WebSocket and API types — events, errors, and request/response shapes
 
-import type { QueueItem, ConnectedUser, KaraokeSession } from "./session";
+import type {
+  AppMode,
+  QueueItem,
+  ConnectedUser,
+  KaraokeSession,
+} from "./session";
 import type { PlaybackCommand, SongRating } from "./playback";
 import type { LyricsSyncState } from "./media";
 
@@ -20,6 +25,7 @@ export type WebSocketMessageType =
   | "user-joined"
   | "user-left"
   | "session-updated"
+  | "app-mode-changed"
   | "error";
 
 export interface WebSocketEvents {
@@ -35,6 +41,7 @@ export interface WebSocketEvents {
   "user-joined": (user: ConnectedUser) => void;
   "user-left": (userId: string) => void;
   "session-updated": (session: Partial<KaraokeSession>) => void;
+  "app-mode-changed": (mode: AppMode) => void;
   error: (error: ErrorMessage) => void;
 }
 

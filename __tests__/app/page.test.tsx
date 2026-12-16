@@ -52,6 +52,7 @@ const mockUseWebSocket = {
   currentSong: null,
   playbackState: null,
   error: null,
+  appMode: "karaoke",
 };
 
 vi.mock("@/hooks/useWebSocket", () => ({

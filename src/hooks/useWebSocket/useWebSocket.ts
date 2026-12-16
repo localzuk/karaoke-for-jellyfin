@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Socket } from "socket.io-client";
 import {
+  AppMode,
   MediaItem,
   QueueItem,
   PlaybackState,
@@ -21,7 +22,8 @@ interface WebSocketHookReturn {
   reorderQueue: (queueItemId: string, newPosition: number) => void;
   playbackControl: (command: PlaybackCommand) => void;
   skipSong: () => void;
-  songEnded: () => void;
+  songEnded: (songId?: string) => void;
+  changeAppMode: (mode: AppMode) => void;
   startNextSong: () => void;
   sendReaction: (emoji: string) => void;
   updateLocalPlaybackState: (updates: Partial<PlaybackState>) => void;
@@ -33,6 +35,7 @@ interface WebSocketHookReturn {
   currentSong: QueueItem | null;
   playbackState: PlaybackState | null;
   error: string | null;
+  appMode: AppMode | null;
 }
 
 export function useWebSocket(): WebSocketHookReturn {
@@ -44,6 +47,7 @@ export function useWebSocket(): WebSocketHookReturn {
     null
   );
   const [error, setError] = useState<string | null>(null);
+  const [appMode, setAppMode] = useState<AppMode | null>(null);
   const songCompletedHandlerRef = useRef<
     ((data: { song: QueueItem; rating: unknown }) => void) | null
   >(null);
@@ -55,6 +59,7 @@ export function useWebSocket(): WebSocketHookReturn {
     setCurrentSong,
     setPlaybackState,
     setError,
+    setAppMode,
     songCompletedHandlerRef,
   });
 
@@ -75,6 +80,7 @@ export function useWebSocket(): WebSocketHookReturn {
     currentSong,
     playbackState,
     error,
+    appMode,
     ...actions,
   };
 }

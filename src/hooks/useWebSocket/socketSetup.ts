@@ -29,6 +29,7 @@ export function createSocketListenerSetup(ctx: SetupContext) {
       setCurrentSong: ctx.setters.setCurrentSong,
       setPlaybackState: ctx.setters.setPlaybackState,
       setError: ctx.setters.setError,
+      setAppMode: ctx.setters.setAppMode,
       songCompletedHandlerRef: ctx.setters.songCompletedHandlerRef,
     });
     setupConnectionHandlers(

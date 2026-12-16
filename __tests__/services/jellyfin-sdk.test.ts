@@ -135,6 +135,10 @@ describe("JellyfinSDKService", () => {
   });
 
   describe("searchArtists", () => {
+    // Jukebox mode lists every artist; see library-mode.test.ts for karaoke
+    beforeEach(() => vi.stubGlobal("getKaraokeAppMode", () => "jukebox"));
+    afterEach(() => vi.unstubAllGlobals());
+
     it("should search for artists and transform results", async () => {
       // First call for authenticate (Users)
       mockFetch

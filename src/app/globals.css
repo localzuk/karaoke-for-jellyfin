@@ -12,6 +12,67 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Cards and bars; a name of its own so dark mode can change it without
+   changing white text */
+@theme {
+  --color-surface: #ffffff;
+}
+
+/* Dark mode for the phone page (see useTheme). It re-maps the palette rather
+   than adding a dark: variant to every element: greys are reversed and the
+   pale tints become deep ones. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b0f19;
+  --foreground: #f3f4f6;
+  --color-surface: #151b28;
+  --color-gray-50: #0b0f19;
+  --color-gray-100: #232b3b;
+  --color-gray-200: #2d3648;
+  --color-gray-300: #4b5563;
+  --color-gray-400: #7d8798;
+  --color-gray-500: #9ca3af;
+  --color-gray-600: #b8bfca;
+  --color-gray-700: #d1d5db;
+  --color-gray-800: #e5e7eb;
+  --color-gray-900: #f3f4f6;
+  --color-purple-50: #241b3d;
+  --color-purple-100: #32235a;
+  --color-purple-200: #4c3a80;
+  --color-blue-50: #14233f;
+  --color-blue-100: #1b3158;
+  --color-blue-200: #27477f;
+  --color-green-50: #0f2a1c;
+  --color-green-100: #143a26;
+  --color-green-200: #1d5236;
+  --color-yellow-50: #2d240c;
+  --color-yellow-200: #5c4a14;
+  --color-red-50: #35171b;
+  --color-red-200: #6b2a31;
+}
+
+/* These shades are also used for buttons, which stay as they are */
+:root[data-theme="dark"]
+  :is(.text-purple-600, .text-purple-700, .text-purple-800) {
+  color: #c4a5ff;
+}
+:root[data-theme="dark"]
+  :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900) {
+  color: #93c5fd;
+}
+:root[data-theme="dark"] :is(.text-green-700, .text-green-800) {
+  color: #86efac;
+}
+:root[data-theme="dark"] :is(.text-yellow-700, .text-yellow-800) {
+  color: #fde68a;
+}
+:root[data-theme="dark"] :is(.text-red-600, .text-red-700, .text-red-800) {
+  color: #fca5a5;
+}
+:root[data-theme="dark"] .border-purple-600 {
+  border-color: #c4a5ff;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
@@ -47,6 +108,14 @@ input[type="search"]:focus,
 input[type="email"]:focus,
 input[type="password"]:focus {
   color: #111827 !important;
+}
+
+/* The fixed colours above need an equally firm answer in dark mode */
+:root[data-theme="dark"] input[type="text"] {
+  color: #f3f4f6 !important;
+}
+:root[data-theme="dark"] input[type="text"]::placeholder {
+  color: #9ca3af !important;
 }
 
 /* Floating reaction animation for TV display */

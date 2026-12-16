@@ -1,8 +1,8 @@
 // Playlist-related Jellyfin SDK calls
-import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client/models";
 import { MediaItem, Playlist } from "@/types";
 import { JellyfinContext } from "./types";
-import { transformMediaItems, transformPlaylists } from "./transformers";
+import { fetchAudioPage } from "./audioPage";
+import { transformPlaylists } from "./transformers";
 import { jellyfinJsonHeaders } from "../jellyfin/auth-header";
 
 /**
@@ -46,7 +46,7 @@ export async function getPlaylists(
 }
 
 /**
- * Get songs from a specific playlist, filtered to audio items with lyrics
+ * Get songs from a specific playlist
  */
 export async function getPlaylistItems(
   ctx: JellyfinContext,
@@ -54,38 +54,11 @@ export async function getPlaylistItems(
   limit: number,
   startIndex: number
 ): Promise<MediaItem[]> {
-  console.log(
-    `Getting playlist items for playlist ID: ${playlistId} (limit: ${limit}, startIndex: ${startIndex})`
+  const { songs } = await fetchAudioPage(
+    ctx,
+    `/Playlists/${playlistId}/Items`,
+    {},
+    { limit, startIndex }
   );
-
-  const params = new URLSearchParams({
-    limit: limit.toString(),
-    startIndex: startIndex.toString(),
-    userId: ctx.userId,
-    fields: "Artists,Album,RunTimeTicks,HasLyrics",
-    filters: "HasLyrics",
-  });
-
-  const playlistItemsUrl = `${ctx.baseUrl}/Playlists/${playlistId}/Items?${params}`;
-  const response = await fetch(playlistItemsUrl, {
-    method: "GET",
-    headers: jellyfinJsonHeaders(ctx.apiKey),
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-  console.log(
-    `Jellyfin returned ${data.Items?.length || 0} items for playlist ${playlistId}`
-  );
-
-  const audioItems = (data.Items || []).filter(
-    (item: BaseItemDto) => item.Type === "Audio"
-  );
-  const songs = transformMediaItems(audioItems);
-  console.log(`Transformed ${songs.length} songs from playlist`);
-
   return songs;
 }

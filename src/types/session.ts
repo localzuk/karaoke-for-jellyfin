@@ -21,6 +21,9 @@ export interface QueueOperationResult {
   newQueue?: QueueItem[];
 }
 
+/** What happens when a song ends; see server/app-mode.js. */
+export type AppMode = "karaoke" | "jukebox";
+
 export interface KaraokeSession {
   id: string;
   name: string;

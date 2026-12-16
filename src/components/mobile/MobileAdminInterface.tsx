@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  AppMode,
   KaraokeSession,
   QueueItem,
   PlaybackState,
@@ -26,6 +27,8 @@ interface MobileAdminInterfaceProps {
   userName: string;
   isConnected: boolean;
   error: string | null;
+  appMode: AppMode | null;
+  onModeChange: (mode: AppMode) => void;
   onSkip: () => void;
   onPlaybackControl: (command: PlaybackCommand) => void;
   onRemoveSong?: (queueItemId: string) => void;
@@ -42,6 +45,8 @@ export function MobileAdminInterface({
   userName,
   isConnected,
   error,
+  appMode,
+  onModeChange,
   onSkip,
   onPlaybackControl,
   onRemoveSong,
@@ -112,6 +117,8 @@ export function MobileAdminInterface({
             currentSong={currentSong}
             playbackState={playbackState}
             pendingQueueLength={pendingQueue.length}
+            appMode={appMode}
+            onModeChange={onModeChange}
             onSkip={onSkip}
             onPlaybackControl={onPlaybackControl}
           />

@@ -38,6 +38,10 @@ describe("JellyfinSDKService - additional coverage", () => {
   });
 
   describe("getAllArtists", () => {
+    // Jukebox mode lists every artist; see library-mode.test.ts for karaoke
+    beforeEach(() => vi.stubGlobal("getKaraokeAppMode", () => "jukebox"));
+    afterEach(() => vi.unstubAllGlobals());
+
     it("should authenticate if userId is not set, then fetch artists", async () => {
       mockFetch
         // Authenticate (Users)
@@ -135,9 +139,7 @@ describe("JellyfinSDKService - additional coverage", () => {
       const { JellyfinSDKService } = await import("@/services/jellyfin-sdk");
       const service = new JellyfinSDKService();
 
-      await expect(service.getAllArtists()).rejects.toThrow(
-        "HTTP error! status: 500"
-      );
+      await expect(service.getAllArtists()).rejects.toThrow("HTTP 500");
     });
 
     it("should handle empty artists response", async () => {
@@ -233,7 +235,7 @@ describe("JellyfinSDKService - additional coverage", () => {
       const result = await service.getSongsByArtistId("artist-1", 50, 0);
 
       expect(result.songs).toHaveLength(2);
-      expect(result.totalCount).toBe(15);
+      expect(result.totalCount).toBe(2);
       expect(result.songs[0].title).toBe("Song One");
       expect(result.songs[0].artist).toBe("Artist One");
       expect(result.songs[0].duration).toBe(250); // 2500000000 / 10000000
@@ -340,27 +342,6 @@ describe("JellyfinSDKService - additional coverage", () => {
       // Only songs with HasLyrics: true should be returned
       expect(result.songs).toHaveLength(1);
       expect(result.songs[0].title).toBe("Has Lyrics");
-    });
-
-    it("should use custom limit and startIndex", async () => {
-      mockFetch
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve([{ Id: "user-1", Name: "testuser" }]),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve({ Items: [], TotalRecordCount: 0 }),
-        });
-
-      const { JellyfinSDKService } = await import("@/services/jellyfin-sdk");
-      const service = new JellyfinSDKService();
-      await service.getSongsByArtistId("artist-1", 20, 5);
-
-      const fetchCall = mockFetch.mock.calls[1][0] as string;
-      expect(fetchCall).toContain("limit=20");
-      expect(fetchCall).toContain("startIndex=5");
-      expect(fetchCall).toContain("artistIds=artist-1");
     });
   });
 
@@ -515,26 +496,6 @@ describe("JellyfinSDKService - additional coverage", () => {
 
       expect(items).toHaveLength(1);
       expect(items[0].title).toBe("With Lyrics");
-    });
-
-    it("should use custom startIndex and limit parameters", async () => {
-      mockFetch
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve([{ Id: "user-1", Name: "testuser" }]),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve({ Items: [], TotalRecordCount: 0 }),
-        });
-
-      const { JellyfinSDKService } = await import("@/services/jellyfin-sdk");
-      const service = new JellyfinSDKService();
-      await service.getAllAudioItems(50, 25);
-
-      const fetchCall = mockFetch.mock.calls[1][0] as string;
-      expect(fetchCall).toContain("startIndex=50");
-      expect(fetchCall).toContain("limit=25");
     });
   });
 
@@ -692,27 +653,6 @@ describe("JellyfinSDKService - additional coverage", () => {
 
       expect(items).toHaveLength(1);
       expect(items[0].title).toBe("With Lyrics");
-    });
-
-    it("should use custom limit and startIndex", async () => {
-      mockFetch
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve([{ Id: "user-1", Name: "testuser" }]),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: () => Promise.resolve({ Items: [], TotalRecordCount: 0 }),
-        });
-
-      const { JellyfinSDKService } = await import("@/services/jellyfin-sdk");
-      const service = new JellyfinSDKService();
-      await service.getPlaylistItems("playlist-1", 30, 10);
-
-      const fetchCall = mockFetch.mock.calls[1][0] as string;
-      expect(fetchCall).toContain("limit=30");
-      expect(fetchCall).toContain("startIndex=10");
-      expect(fetchCall).toContain("/Playlists/playlist-1/Items");
     });
 
     it("should handle null Items in response", async () => {

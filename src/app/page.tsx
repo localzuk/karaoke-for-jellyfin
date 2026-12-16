@@ -10,6 +10,7 @@ import { ReactionsPanel } from "@/components/mobile/ReactionsPanel";
 import { MySongs } from "@/components/mobile/MySongs";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { useSongHistory } from "@/hooks/useSongHistory";
+import { useTheme } from "@/hooks/useTheme";
 import { PWAInstaller } from "@/components/PWAInstaller";
 
 export default function Home() {
@@ -17,6 +18,7 @@ export default function Home() {
   const [userName, setUserName] = useState<string>("");
   const [isSetup, setIsSetup] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   const {
     isConnected,
@@ -27,6 +29,7 @@ export default function Home() {
     session,
     queue,
     currentSong,
+    appMode,
     error,
   } = useWebSocket();
 
@@ -77,7 +80,13 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppHeader isConnected={isConnected} userName={userName} error={error} />
+      <AppHeader
+        isConnected={isConnected}
+        userName={userName}
+        error={error}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
       <NavigationTabs
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -87,7 +96,9 @@ export default function Home() {
       <div className="flex-1 overflow-hidden">
         {activeTab === "search" && (
           <div data-testid="search-content">
+            {/* The mode decides which songs are listed, so start afresh */}
             <SearchInterface
+              key={appMode === "jukebox" ? "jukebox" : "karaoke"}
               onAddSong={handleAddSong}
               isConnected={isConnected}
             />

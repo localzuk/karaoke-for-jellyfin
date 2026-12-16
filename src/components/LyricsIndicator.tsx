@@ -113,7 +113,8 @@ export function LyricsIndicator({
     tooltip = "No lyrics available";
   }
 
-  const baseClasses = "inline-flex items-center rounded-full font-medium";
+  const baseClasses =
+    "inline-flex items-center rounded-full font-medium whitespace-nowrap shrink-0";
   const classes = `${baseClasses} ${sizeClasses[size][variant]} ${stateClasses} ${className}`;
 
   if (variant === "badge") {

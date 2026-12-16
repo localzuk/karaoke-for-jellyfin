@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ConfigProvider } from "@/contexts/ConfigContext";
+import { THEME_SCRIPT } from "@/lib/themeScript";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -89,8 +90,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // The script below may set data-theme before React takes over
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* PWA Meta Tags */}
         <meta name="application-name" content="Karaoke" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

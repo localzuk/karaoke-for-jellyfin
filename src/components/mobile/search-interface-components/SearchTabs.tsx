@@ -7,7 +7,7 @@ interface SearchTabsProps {
 
 export function SearchTabs({ activeTab, onTabChange }: SearchTabsProps) {
   return (
-    <div className="bg-white border-b border-gray-200">
+    <div className="bg-surface border-b border-gray-200">
       <div className="flex">
         <button
           onClick={() => onTabChange("search")}

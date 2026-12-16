@@ -181,10 +181,20 @@ describe("useWebSocket", () => {
     const { result } = renderHook(() => useWebSocket());
 
     act(() => {
-      result.current.songEnded();
+      result.current.songEnded("queue_1");
     });
 
-    expect(mockEmit).toHaveBeenCalledWith("song-ended");
+    expect(mockEmit).toHaveBeenCalledWith("song-ended", { songId: "queue_1" });
+  });
+
+  it("should emit set-app-mode when changeAppMode is called", () => {
+    const { result } = renderHook(() => useWebSocket());
+
+    act(() => {
+      result.current.changeAppMode("jukebox");
+    });
+
+    expect(mockEmit).toHaveBeenCalledWith("set-app-mode", "jukebox");
   });
 
   it("should emit start-next-song when startNextSong is called", () => {

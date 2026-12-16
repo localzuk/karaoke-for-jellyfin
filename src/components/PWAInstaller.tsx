@@ -76,7 +76,7 @@ export function PWAInstaller() {
   if (!pwa.isInstalled && pwa.showInstallPrompt) {
     return (
       <Banner>
-        <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-4">
+        <div className="bg-surface rounded-lg shadow-lg border border-gray-200 p-4">
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center">
               <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">

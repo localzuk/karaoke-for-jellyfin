@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useCallback, MutableRefObject } from "react";
 import { Socket } from "socket.io-client";
-import { QueueItem, PlaybackState, KaraokeSession } from "@/types";
+import { AppMode, QueueItem, PlaybackState, KaraokeSession } from "@/types";
 import {
   createSocketFactory,
   getClientType,
@@ -27,6 +27,7 @@ export interface ConnectionSettersInput {
   setCurrentSong: Setter<QueueItem | null>;
   setPlaybackState: Setter<PlaybackState | null>;
   setError: Setter<string | null>;
+  setAppMode: Setter<AppMode | null>;
   songCompletedHandlerRef: MutableRefObject<
     ((data: { song: QueueItem; rating: unknown }) => void) | null
   >;

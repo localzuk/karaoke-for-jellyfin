@@ -1,13 +1,16 @@
 "use client";
 
-import { QueueItem, PlaybackState, PlaybackCommand } from "@/types";
+import { AppMode, QueueItem, PlaybackState, PlaybackCommand } from "@/types";
 import { AdminPlaybackControls } from "./AdminPlaybackControls";
+import { AdminModeSelector } from "./AdminModeSelector";
 import { AdminLyricsOffset } from "./AdminLyricsOffset";
 
 interface AdminPlaybackTabProps {
   currentSong: QueueItem | null;
   playbackState: PlaybackState | null;
   pendingQueueLength: number;
+  appMode: AppMode | null;
+  onModeChange: (mode: AppMode) => void;
   onSkip: () => void;
   onPlaybackControl: (command: PlaybackCommand) => void;
 }
@@ -16,6 +19,8 @@ export function AdminPlaybackTab({
   currentSong,
   playbackState,
   pendingQueueLength,
+  appMode,
+  onModeChange,
   onSkip,
   onPlaybackControl,
 }: AdminPlaybackTabProps) {
@@ -46,6 +51,8 @@ export function AdminPlaybackTab({
         onSkip={onSkip}
         onPlaybackControl={onPlaybackControl}
       />
+
+      <AdminModeSelector mode={appMode} onModeChange={onModeChange} />
 
       <AdminLyricsOffset
         playbackState={playbackState}

@@ -117,6 +117,13 @@ function setupSessionSyncHandlers(
   });
 }
 
+function setupAppModeHandler(
+  socketInstance: Socket,
+  setters: SessionSetters
+): void {
+  socketInstance.on("app-mode-changed", mode => setters.setAppMode(mode));
+}
+
 export function setupSessionHandlers(
   socketInstance: Socket,
   setters: SessionSetters
@@ -125,4 +132,5 @@ export function setupSessionHandlers(
   setupQueueHandlers(socketInstance, setters);
   setupPlaybackHandlers(socketInstance, setters);
   setupUserHandlers(socketInstance, setters);
+  setupAppModeHandler(socketInstance, setters);
 }

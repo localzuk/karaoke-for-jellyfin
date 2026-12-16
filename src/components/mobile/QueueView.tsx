@@ -45,7 +45,7 @@ export function QueueView({
   return (
     <div className="flex flex-col h-full">
       {/* Queue Stats */}
-      <div className="bg-white border-b border-gray-200 p-4">
+      <div className="bg-surface border-b border-gray-200 p-4">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-semibold text-gray-900">Queue</h2>
           <div className="text-sm text-gray-600">

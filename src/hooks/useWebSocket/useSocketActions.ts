@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback } from "react";
-import { MediaItem, PlaybackState, PlaybackCommand, QueueItem } from "@/types";
+import {
+  AppMode,
+  MediaItem,
+  PlaybackState,
+  PlaybackCommand,
+  QueueItem,
+} from "@/types";
 import {
   handleAddSongConnected,
   handleAddSongDisconnected,
@@ -50,57 +56,39 @@ export function useSocketActions(deps: ActionDeps): SocketActions {
     [socketRef, userNameRef, setError]
   );
 
+  const emit = useCallback(
+    (event: string, ...args: unknown[]) => {
+      if (socketRef.current) socketRef.current.emit(event, ...args);
+    },
+    [socketRef]
+  );
+
   const removeSong = useCallback(
-    (queueItemId: string) => {
-      if (socketRef.current)
-        socketRef.current.emit("remove-song", { queueItemId });
-    },
-    [socketRef]
+    (queueItemId: string) => emit("remove-song", { queueItemId }),
+    [emit]
   );
-
   const reorderQueue = useCallback(
-    (queueItemId: string, newPosition: number) => {
-      if (socketRef.current)
-        socketRef.current.emit("reorder-queue", { queueItemId, newPosition });
-    },
-    [socketRef]
+    (queueItemId: string, newPosition: number) =>
+      emit("reorder-queue", { queueItemId, newPosition }),
+    [emit]
   );
-
   const playbackControl = useCallback(
-    (command: PlaybackCommand) => {
-      if (socketRef.current)
-        socketRef.current.emit("playback-control", command);
-    },
-    [socketRef]
+    (command: PlaybackCommand) => emit("playback-control", command),
+    [emit]
   );
-
-  const emitIfConnected = useCallback(
-    (event: string) => {
-      if (socketRef.current) socketRef.current.emit(event);
-    },
-    [socketRef]
-  );
-
-  const skipSong = useCallback(
-    () => emitIfConnected("skip-song"),
-    [emitIfConnected]
-  );
+  const skipSong = useCallback(() => emit("skip-song"), [emit]);
   const songEnded = useCallback(
-    () => emitIfConnected("song-ended"),
-    [emitIfConnected]
+    (songId?: string) => emit("song-ended", { songId }),
+    [emit]
   );
-  const startNextSong = useCallback(
-    () => emitIfConnected("start-next-song"),
-    [emitIfConnected]
+  const startNextSong = useCallback(() => emit("start-next-song"), [emit]);
+  const changeAppMode = useCallback(
+    (mode: AppMode) => emit("set-app-mode", mode),
+    [emit]
   );
-
   const sendReaction = useCallback(
-    (emoji: string) => {
-      if (socketRef.current) {
-        socketRef.current.emit("send-reaction", { emoji });
-      }
-    },
-    [socketRef]
+    (emoji: string) => emit("send-reaction", { emoji }),
+    [emit]
   );
 
   const updateLocalPlaybackState = useCallback(
@@ -139,6 +127,7 @@ export function useSocketActions(deps: ActionDeps): SocketActions {
     skipSong,
     songEnded,
     startNextSong,
+    changeAppMode,
     sendReaction,
     updateLocalPlaybackState,
     setSongCompletedHandler,

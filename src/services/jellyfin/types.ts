@@ -70,3 +70,9 @@ export interface JellyfinContext {
   apiKey: string;
   userId: string;
 }
+
+/**
+ * Limit for queries that need every match. It has to be given: without one,
+ * Jellyfin returns no more than 100 search results.
+ */
+export const EVERYTHING = "100000";

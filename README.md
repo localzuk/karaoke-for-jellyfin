@@ -3,6 +3,10 @@
 [![Docker Build](https://github.com/your-username/karaoke-for-jellyfin/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/your-username/karaoke-for-jellyfin/actions/workflows/docker-publish.yml)
 [![Docker Hub](https://img.shields.io/docker/pulls/mrorbitman/karaoke-for-jellyfin)](https://hub.docker.com/r/mrorbitman/karaoke-for-jellyfin)
 
+> [!NOTE]
+> This is a fork of [johnpc/karaoke-for-jellyfin](https://github.com/johnpc/karaoke-for-jellyfin), which does the heavy lifting. See [what this fork adds](#what-this-fork-adds).
+> The Docker Hub image is the original project's and doesn't include these additions, so build this fork from source as described in [Getting Started](#getting-started).
+
 A web-based karaoke system that integrates with Jellyfin media server to provide karaoke functionality.
 
 The system has three main interfaces:
@@ -10,6 +14,16 @@ The system has three main interfaces:
 1. **Mobile Interface** (`<hostname>/`): Search and queue songs from your phone
 2. **TV Display** (`<hostname>/tv`): Full-screen karaoke experience for the big screen
 3. **Admin Interface** (`<hostname>/admin`): Host controls for managing playback and the karaoke session
+
+### What this fork adds
+
+- **Jukebox mode**: a switch on the admin page between Karaoke and Jukebox. Jukebox skips the score, applause and countdown and goes straight to the next song. The choice is remembered across restarts
+- **Song lists that follow the mode**: in Karaoke mode phones only list songs with lyrics, and the artists and albums that have some. In Jukebox mode they list everything. Open phone pages update when the mode changes
+- **Dark mode** for the phone page: follows the phone's own setting, with a button to override it
+- **Complete search results**: long lists no longer stop loading early, and broad searches are no longer cut short by Jellyfin's default limits
+- **Safer with several TV screens**: a screen that finishes a song late no longer cuts off the next one
+
+There is also a companion Android app, [SingFin TV](https://github.com/localzuk/singfin-tv), which shows the TV display full screen on projectors and TV boxes.
 
 ### Mobile Interface
 
@@ -41,6 +55,13 @@ Mobile-optimized host controls for managing the karaoke session.
 - **Volume Control**: Adjust system volume and mute/unmute
 - **Lyrics Timing**: Fine-tune lyrics synchronization with ±10 second adjustment
 
+#### Mode
+
+- **Karaoke**: After each song, shows a score with applause, then the next-up countdown. Phones only list songs with lyrics, and the artists and albums that have some
+- **Jukebox**: Goes straight to the next song in the queue. Phones list everything
+
+The choice is saved in `/app/data/settings.json` (or `SETTINGS_FILE`). With Docker, mount a volume at `/app/data` to keep it when the container is replaced, as the included `docker-compose.yml` does.
+
 #### Queue Management
 
 - **View Queue**: See all pending songs with position, title, artist, and duration
@@ -69,6 +90,8 @@ Mobile-optimized host controls for managing the karaoke session.
 - **Mobile Interface**: Search and queue songs from your phone
 - **TV Display**: Full-screen lyrics display and playback control
 - **Sing-Along Lyrics**: Line-synced LRC plus word-by-word highlighting for Enhanced LRC (`.lrc`/`.elrc` with `<mm:ss.xx>` word tags)
+- **Karaoke and Jukebox modes**: Scores and applause between songs, or non-stop music
+- **Dark Mode**: The phone page follows your phone's light/dark setting, or your own choice
 - **Admin Interface**: Comprehensive host controls for session management
 - **Jellyfin Integration**: Leverages your existing Jellyfin media library
 - **Karaoke Videos (MP4)**: Plays video files with burned-in lyrics (e.g. MP3+CDG converted with ffmpeg) full-screen on the TV, alongside regular audio tracks
@@ -82,13 +105,28 @@ Mobile-optimized host controls for managing the karaoke session.
 
 ### Docker Compose (Recommended)
 
-The easiest way to run Karaoke For Jellyfin is using Docker:
+The easiest way to run this fork is to build it with Docker:
 
 ```bash
+git clone https://github.com/localzuk/karaoke-for-jellyfin.git
+cd karaoke-for-jellyfin
+cat > .env <<'EOF'
+JELLYFIN_SERVER_URL=http://your-jellyfin-address:8096
+JELLYFIN_API_KEY=your-api-key
+JELLYFIN_USERNAME=your-username
+EOF
+docker compose up -d --build
+```
+
+Use an address for Jellyfin that your phones can reach too, as they load artist and album pictures from it. The app is then at `http://<this-computer>:3967`.
+
+The included `docker-compose.yml`:
+
+```yaml
 version: "3.8"
 services:
   karaoke-app:
-    image: mrorbitman/karaoke-for-jellyfin:latest
+    build: .
     ports:
       - 3967:3000
     environment:
@@ -118,20 +156,24 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - HOSTNAME=0.0.0.0
+    volumes:
+      # Keeps the Karaoke/Jukebox choice when the container is replaced
+      - settings:/app/data
     restart: always
-networks: {}
-
+volumes:
+  settings:
 ```
 
 #### Environment Variables
 
-| Variable                | Description                                                                                                                                                                                     | Default | Required |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------- |
-| `JELLYFIN_SERVER_URL`   | URL of your Jellyfin server                                                                                                                                                                     | -       | Yes      |
-| `JELLYFIN_API_KEY`      | Jellyfin API key                                                                                                                                                                                | -       | Yes      |
-| `JELLYFIN_USERNAME`     | Jellyfin user whose library is searched                                                                                                                                                         | -       | Yes      |
-| `PLAYLIST_FILTER_REGEX` | Only show playlists whose names match this regex                                                                                                                                                | -       | No       |
-| `KARAOKE_VIDEO_LIBRARY` | Name or id of a Jellyfin library holding karaoke videos (MP4 etc.). When set, every video in that library is searchable and plays full-screen. When unset, only `MusicVideo` items are included | -       | No       |
+| Variable                | Description                                                                                                                                                                                     | Default                             | Required |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | -------- |
+| `JELLYFIN_SERVER_URL`   | URL of your Jellyfin server                                                                                                                                                                     | -                                   | Yes      |
+| `JELLYFIN_API_KEY`      | Jellyfin API key                                                                                                                                                                                | -                                   | Yes      |
+| `JELLYFIN_USERNAME`     | Jellyfin user whose library is searched                                                                                                                                                         | -                                   | Yes      |
+| `SETTINGS_FILE`         | File the admin page's Karaoke/Jukebox choice is saved in                                                                                                                                        | `/app/data/settings.json` in Docker | No       |
+| `PLAYLIST_FILTER_REGEX` | Only show playlists whose names match this regex                                                                                                                                                | -                                   | No       |
+| `KARAOKE_VIDEO_LIBRARY` | Name or id of a Jellyfin library holding karaoke videos (MP4 etc.). When set, every video in that library is searchable and plays full-screen. When unset, only `MusicVideo` items are included | -                                   | No       |
 
 See [DOCKER.md](DOCKER.md) for the TV display timing variables.
 
@@ -159,7 +201,7 @@ instead of building a queue by hand? Point the server at a Jellyfin playlist:
 Notes:
 
 - Leaving `AUTOPLAY_PLAYLIST` unset keeps the current behaviour (empty queue waits for phones).
-- Only songs with lyrics are queued, the same rule the phone UI applies.
+- In Karaoke mode only songs with lyrics are queued, the same rule the phone UI applies. In Jukebox mode the whole playlist is.
 - Songs added from a phone are interleaved ahead of the playlist by the fair-rotation queue, so a kid can still pick a favourite without waiting for the whole playlist.
 - The playlist lookup ignores `PLAYLIST_FILTER_REGEX`, so the auto-queued playlist does not have to be visible in the phone UI.
 - Queued songs show the playlist name as "added by", and the TV waiting screen shows which playlist is in use.
@@ -275,4 +317,4 @@ This project is currently in development. See the implementation tasks in `.kiro
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). The original project is by [John Corser](https://github.com/johnpc/karaoke-for-jellyfin).

@@ -1,6 +1,6 @@
 import { Socket } from "socket.io-client";
 import { Dispatch, SetStateAction, MutableRefObject } from "react";
-import { KaraokeSession, QueueItem, PlaybackState } from "@/types";
+import { AppMode, KaraokeSession, QueueItem, PlaybackState } from "@/types";
 
 export interface SessionSetters {
   setSession: Dispatch<SetStateAction<KaraokeSession | null>>;
@@ -8,6 +8,7 @@ export interface SessionSetters {
   setCurrentSong: Dispatch<SetStateAction<QueueItem | null>>;
   setPlaybackState: Dispatch<SetStateAction<PlaybackState | null>>;
   setError: Dispatch<SetStateAction<string | null>>;
+  setAppMode: Dispatch<SetStateAction<AppMode | null>>;
   songCompletedHandlerRef: MutableRefObject<
     ((data: { song: QueueItem; rating: unknown }) => void) | null
   >;
@@ -54,7 +55,8 @@ export interface SocketActions {
   reorderQueue: (queueItemId: string, newPosition: number) => void;
   playbackControl: (command: import("@/types").PlaybackCommand) => void;
   skipSong: () => void;
-  songEnded: () => void;
+  songEnded: (songId?: string) => void;
+  changeAppMode: (mode: AppMode) => void;
   startNextSong: () => void;
   sendReaction: (emoji: string) => void;
   updateLocalPlaybackState: (updates: Partial<PlaybackState>) => void;

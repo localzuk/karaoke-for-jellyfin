@@ -1,10 +1,12 @@
 // Custom server for Next.js with WebSocket support
 const { createServer } = require("http");
 const { parse } = require("url");
+const path = require("path");
 const next = require("next");
 const { Server } = require("socket.io");
 const fetch = require("node-fetch");
 const { handleSendReaction } = require("./server/reactions");
+const { createAppMode, isStaleSongEnd } = require("./server/app-mode");
 const { getFairInsertionIndex } = require("./server/fair-rotation");
 const {
   getAutoplayPlaylistConfig,
@@ -279,6 +281,37 @@ app.prepare().then(() => {
     return added;
   };
 
+  const appMode = createAppMode({
+    file:
+      process.env.SETTINGS_FILE ||
+      path.join(__dirname, "data", "settings.json"),
+  });
+  // Read by the API routes (src/lib/appMode.ts) to decide which songs to list
+  globalThis.getKaraokeAppMode = appMode.get;
+
+  // Jukebox mode: move on as soon as a song ends, with no score or splash.
+  // "song-ended" is only sent when nothing follows, so the TV goes directly
+  // from one song to the next without showing the waiting screen.
+  const playNextSongNow = async finishedSong => {
+    const session = currentSession;
+    const sessionId = session.id || "main-session";
+    await refillQueueFromPlaylist();
+    // The session may have ended, or someone pressed play, while refilling
+    if (currentSession !== session || session.currentSong) return;
+
+    const nextSong = session.queue.find(item => item.status === "pending");
+    if (nextSong) {
+      nextSong.status = "playing";
+      session.currentSong = nextSong;
+      session.playbackState.isPlaying = true;
+      io.to(sessionId).emit("song-started", nextSong);
+    } else {
+      io.to(sessionId).emit("song-ended", finishedSong);
+    }
+    io.to(sessionId).emit("queue-updated", session.queue);
+    io.to(sessionId).emit("playback-state-changed", session.playbackState);
+  };
+
   // Periodic cleanup of stale connections
   const cleanupStaleConnections = () => {
     if (!currentSession) return;
@@ -322,6 +355,8 @@ app.prepare().then(() => {
     console.log("Client connected:", socket.id);
     let currentUserId = null;
     let currentSessionId = null;
+
+    socket.emit("app-mode-changed", appMode.get());
 
     // Auto-join for TV display
     if (socket.handshake.query && socket.handshake.query.client === "tv") {
@@ -994,10 +1029,28 @@ app.prepare().then(() => {
       }
     });
 
-    socket.on("song-ended", async () => {
+    socket.on("set-app-mode", mode => {
+      if (!connectedUsers.has(socket.id)) {
+        socket.emit("error", {
+          code: "NOT_IN_SESSION",
+          message: "You must join a session first",
+        });
+        return;
+      }
+      if (appMode.set(mode)) {
+        console.log("App mode set to:", mode);
+        io.emit("app-mode-changed", mode);
+      }
+    });
+
+    socket.on("song-ended", async data => {
       console.log("Song ended naturally");
       if (!currentSession || !currentSession.currentSong) {
         console.log("No current song to end");
+        return;
+      }
+      if (isStaleSongEnd(data, currentSession.currentSong)) {
+        console.log("Ignoring end of a song that is no longer playing");
         return;
       }
 
@@ -1016,12 +1069,6 @@ app.prepare().then(() => {
         position: index,
       }));
 
-      // Generate rating for the completed song
-      const rating = generateRandomRating();
-      console.log(
-        `Generated rating for "${completedSong.mediaItem.title}": ${rating.grade} (${rating.score}/100)`
-      );
-
       currentSession.currentSong = null;
 
       // Reset playback state for the next song
@@ -1038,6 +1085,17 @@ app.prepare().then(() => {
           lyricsOffset: 0,
         };
       }
+
+      if (appMode.get() === "jukebox") {
+        await playNextSongNow(completedSong);
+        return;
+      }
+
+      // Generate rating for the completed song
+      const rating = generateRandomRating();
+      console.log(
+        `Generated rating for "${completedSong.mediaItem.title}": ${rating.grade} (${rating.score}/100)`
+      );
 
       // Queue ran dry: refill from the autoplay playlist (if configured) so the
       // TV can show the next-up splash instead of dropping to the waiting screen
