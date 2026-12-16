@@ -76,7 +76,6 @@ npm run format:check # Prettier
 - GitHub Actions: `.github/workflows/ci.yml`
 - Runs on PRs and pushes to main
 - Steps: lint → format → unit tests → CRAP → build → playwright (headless) → playwright (headed/xvfb)
-- Docker build (`.github/workflows/docker-publish.yml`) only runs on main pushes, not PRs
 - Concurrency group cancels stale runs on new pushes
 
 ## TV Display Transition Flow
