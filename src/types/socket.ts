@@ -2,6 +2,7 @@
 
 import type {
   AppMode,
+  TVBackgroundChoice,
   QueueItem,
   ConnectedUser,
   KaraokeSession,
@@ -26,6 +27,7 @@ export type WebSocketMessageType =
   | "user-left"
   | "session-updated"
   | "app-mode-changed"
+  | "tv-background-changed"
   | "error";
 
 export interface WebSocketEvents {
@@ -42,6 +44,7 @@ export interface WebSocketEvents {
   "user-left": (userId: string) => void;
   "session-updated": (session: Partial<KaraokeSession>) => void;
   "app-mode-changed": (mode: AppMode) => void;
+  "tv-background-changed": (choice: TVBackgroundChoice) => void;
   error: (error: ErrorMessage) => void;
 }
 

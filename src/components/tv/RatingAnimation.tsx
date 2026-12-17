@@ -30,7 +30,7 @@ export function RatingAnimation({
   return (
     <div
       data-testid="rating-animation"
-      className={`fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center transition-opacity duration-300 ${
+      className={`tv-cover fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center transition-opacity duration-300 ${
         isVisible ? "opacity-100" : "opacity-0"
       }`}
     >

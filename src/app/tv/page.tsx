@@ -5,7 +5,8 @@ import { QueuePreview } from "@/components/tv/QueuePreview";
 import { HostControls } from "@/components/tv/HostControls";
 import { MediaPlayer } from "@/components/tv/MediaPlayer";
 import { NextUpSidebar } from "@/components/tv/NextUpSidebar";
-import { QRCode } from "@/components/tv/QRCode";
+import { JoinCode } from "@/components/tv/JoinCode";
+import { TVBackground } from "@/components/tv/TVBackground";
 import { ApplausePlayer } from "@/components/tv/ApplausePlayer";
 import { FloatingReactions } from "@/components/tv/FloatingReactions";
 import {
@@ -13,6 +14,7 @@ import {
   AutoplayCountdownOverlay,
   MainContent,
 } from "@/components/tv/TVHelpers";
+import { isVideoMediaItem } from "@/lib/mediaType";
 import { useConfig } from "@/contexts/ConfigContext";
 
 export default function TVDisplay() {
@@ -30,6 +32,7 @@ export default function TVDisplay() {
     autoplayCountdown,
     transitionState,
     reactions,
+    backgroundScene,
     setShowHostControls,
     setShowQueuePreview,
     handleRatingComplete,
@@ -51,29 +54,21 @@ export default function TVDisplay() {
     );
   }
 
+  // A karaoke video covers the whole screen, so don't animate behind it
+  const showsVideo =
+    transitionState.displayState === "playing" &&
+    isVideoMediaItem(currentSong?.mediaItem);
+
   return (
     <div
       data-testid="tv-interface"
       className="min-h-screen bg-black text-white relative overflow-hidden"
     >
+      <TVBackground sceneId={showsVideo ? null : backgroundScene} />
+
       <ConnectionStatus isConnected={isConnected} />
 
-      <div className="absolute top-16 right-4 z-40">
-        <div className="text-center">
-          <QRCode
-            url={
-              typeof window !== "undefined"
-                ? window.location.origin
-                : "http://localhost:3000"
-            }
-            size={80}
-            className="opacity-60 hover:opacity-100 transition-opacity duration-300"
-          />
-          <div className="text-xs text-gray-400 mt-1 opacity-60">
-            Scan to join
-          </div>
-        </div>
-      </div>
+      <JoinCode />
 
       {error && (
         <div className="absolute top-4 left-4 right-4 z-50">
@@ -138,7 +133,7 @@ export default function TVDisplay() {
 
       <FloatingReactions reactions={reactions} />
 
-      <div className="absolute bottom-4 left-4 text-gray-500 text-sm">
+      <div className="tv-corner absolute bottom-4 left-4 max-w-md text-gray-500 text-xs">
         <div className="bg-black bg-opacity-50 rounded px-3 py-2">
           Auto-play enabled . H for controls . Q for queue . Space to play/pause
           . S to skip . Transitions: {transitionState.displayState}

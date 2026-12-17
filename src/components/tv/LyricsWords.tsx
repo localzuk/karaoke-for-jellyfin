@@ -45,7 +45,7 @@ export function getWordProgress(
 const STATE_CLASS: Record<WordState, string> = {
   sung: "text-white",
   current: "text-transparent bg-clip-text",
-  upcoming: "text-white/40",
+  upcoming: "text-[var(--upcoming-word)]",
 };
 
 interface LyricWordSpanProps {
@@ -59,7 +59,7 @@ function LyricWordSpan({ word, state, progress }: LyricWordSpanProps) {
   const style =
     state === "current"
       ? {
-          backgroundImage: `linear-gradient(90deg, #ffffff ${pct}%, rgba(255,255,255,0.4) ${pct}%)`,
+          backgroundImage: `linear-gradient(90deg, #ffffff ${pct}%, var(--upcoming-word) ${pct}%)`,
           WebkitBackgroundClip: "text",
         }
       : undefined;

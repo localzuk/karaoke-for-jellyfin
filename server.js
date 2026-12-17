@@ -7,6 +7,11 @@ const { Server } = require("socket.io");
 const fetch = require("node-fetch");
 const { handleSendReaction } = require("./server/reactions");
 const { createAppMode, isStaleSongEnd } = require("./server/app-mode");
+const { createSettings } = require("./server/settings");
+const {
+  createTVBackground,
+  registerTVBackground,
+} = require("./server/tv-background");
 const { getFairInsertionIndex } = require("./server/fair-rotation");
 const {
   getAutoplayPlaylistConfig,
@@ -281,11 +286,13 @@ app.prepare().then(() => {
     return added;
   };
 
-  const appMode = createAppMode({
+  const settings = createSettings({
     file:
       process.env.SETTINGS_FILE ||
       path.join(__dirname, "data", "settings.json"),
   });
+  const appMode = createAppMode({ settings });
+  const tvBackground = createTVBackground({ settings });
   // Read by the API routes (src/lib/appMode.ts) to decide which songs to list
   globalThis.getKaraokeAppMode = appMode.get;
 
@@ -357,6 +364,12 @@ app.prepare().then(() => {
     let currentSessionId = null;
 
     socket.emit("app-mode-changed", appMode.get());
+    registerTVBackground({
+      io,
+      socket,
+      tvBackground,
+      isInSession: () => connectedUsers.has(socket.id),
+    });
 
     // Auto-join for TV display
     if (socket.handshake.query && socket.handshake.query.client === "tv") {

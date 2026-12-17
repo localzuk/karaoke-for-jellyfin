@@ -58,7 +58,7 @@ export function NextUpSidebar({ queue, currentSong }: NextUpSidebarProps) {
   return (
     <div
       data-testid="next-up-sidebar"
-      className="fixed left-4 top-4 bg-gray-900 bg-opacity-80 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-700 z-40"
+      className="tv-corner fixed left-4 top-4 bg-gray-900 bg-opacity-80 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-700 z-40"
     >
       <div
         data-testid="queue-preview"

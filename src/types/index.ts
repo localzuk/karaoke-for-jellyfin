@@ -20,6 +20,7 @@ export type {
   QueueItemStatus,
   QueueOperationResult,
   AppMode,
+  TVBackgroundChoice,
   KaraokeSession,
   ConnectedUser,
   HostControls,

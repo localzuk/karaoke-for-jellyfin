@@ -3,6 +3,10 @@
 import { AppMode, QueueItem, PlaybackState, PlaybackCommand } from "@/types";
 import { AdminPlaybackControls } from "./AdminPlaybackControls";
 import { AdminModeSelector } from "./AdminModeSelector";
+import {
+  AdminBackgroundSelector,
+  type TVBackgroundControl,
+} from "./AdminBackgroundSelector";
 import { AdminLyricsOffset } from "./AdminLyricsOffset";
 
 interface AdminPlaybackTabProps {
@@ -11,6 +15,7 @@ interface AdminPlaybackTabProps {
   pendingQueueLength: number;
   appMode: AppMode | null;
   onModeChange: (mode: AppMode) => void;
+  tvBackground: TVBackgroundControl;
   onSkip: () => void;
   onPlaybackControl: (command: PlaybackCommand) => void;
 }
@@ -21,6 +26,7 @@ export function AdminPlaybackTab({
   pendingQueueLength,
   appMode,
   onModeChange,
+  tvBackground,
   onSkip,
   onPlaybackControl,
 }: AdminPlaybackTabProps) {
@@ -53,6 +59,8 @@ export function AdminPlaybackTab({
       />
 
       <AdminModeSelector mode={appMode} onModeChange={onModeChange} />
+
+      <AdminBackgroundSelector {...tvBackground} />
 
       <AdminLyricsOffset
         playbackState={playbackState}

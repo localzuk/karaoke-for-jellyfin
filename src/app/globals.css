@@ -3,6 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --upcoming-word: rgba(255, 255, 255, 0.4); /* lyrics not yet sung */
 }
 
 @theme inline {
@@ -135,4 +136,75 @@ input[type="password"]:focus {
 
 .animate-float-up {
   animation: float-up 3s ease-out forwards;
+}
+
+/* Animated TV backgrounds (components/tv/TVBackground). Everything after the
+   scene on the page is made readable on top of it, whichever scene it is. */
+.tv-scene,
+.tv-scene > * {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.tv-scene {
+  animation: tv-scene-in 1.5s ease-out;
+}
+@keyframes tv-scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Darkest in the middle, where the lyrics are; the edges keep their sparkle */
+.tv-scene-shade {
+  background: radial-gradient(
+    ellipse 64% 85% at 50% 50%,
+    rgba(0, 0, 0, 0.56) 0%,
+    rgba(0, 0, 0, 0.5) 60%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+/* The scene takes the place of the orbs and of the full-screen colours */
+.tv-scene ~ * .tv-orbs {
+  display: none;
+}
+.tv-scene ~ .tv-cover {
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: none; /* too slow over something that moves */
+}
+
+/* Lighter small print, and a dark edge round all text */
+.tv-scene ~ * {
+  --color-gray-400: #d6dae1;
+  --color-gray-500: #cbd0d8;
+  --color-purple-400: #d0a6ff;
+  --upcoming-word: rgba(255, 255, 255, 0.64);
+  text-shadow:
+    0 0 0.12em #000,
+    0 0 0.4em rgba(0, 0, 0, 0.85);
+}
+.tv-scene ~ * .text-gray-600 {
+  color: #cbd0d8;
+}
+.tv-scene ~ * :is(.opacity-50, .opacity-60, .opacity-70, .opacity-75) {
+  opacity: 1;
+}
+/* Small print near the bright edges gets a backing of its own */
+.tv-scene ~ * .tv-small-print {
+  padding: 0.1em 0.5em;
+  border-radius: 0.5em;
+  background: rgba(0, 0, 0, 0.7);
+}
+/* The covers used to hide the labels in the corners */
+:has(> .tv-scene):has(> .tv-cover) > .tv-corner {
+  display: none;
+}
+/* See-through letters, which a shadow would cover, and dark text on a light
+   badge, which it would smudge */
+.tv-scene ~ * :is(.bg-clip-text, .bg-green-100) {
+  text-shadow: none;
 }

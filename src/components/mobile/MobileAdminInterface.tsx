@@ -14,6 +14,7 @@ import {
   QueueListIcon,
   MusicalNoteIcon,
 } from "@heroicons/react/24/outline";
+import type { TVBackgroundControl } from "./admin/AdminBackgroundSelector";
 import { AdminPlaybackTab } from "./admin/AdminPlaybackTab";
 import { AdminQueueTab } from "./admin/AdminQueueTab";
 import { AdminEmergencyTab } from "./admin/AdminEmergencyTab";
@@ -29,6 +30,7 @@ interface MobileAdminInterfaceProps {
   error: string | null;
   appMode: AppMode | null;
   onModeChange: (mode: AppMode) => void;
+  tvBackground: TVBackgroundControl;
   onSkip: () => void;
   onPlaybackControl: (command: PlaybackCommand) => void;
   onRemoveSong?: (queueItemId: string) => void;
@@ -47,6 +49,7 @@ export function MobileAdminInterface({
   error,
   appMode,
   onModeChange,
+  tvBackground,
   onSkip,
   onPlaybackControl,
   onRemoveSong,
@@ -119,6 +122,7 @@ export function MobileAdminInterface({
             pendingQueueLength={pendingQueue.length}
             appMode={appMode}
             onModeChange={onModeChange}
+            tvBackground={tvBackground}
             onSkip={onSkip}
             onPlaybackControl={onPlaybackControl}
           />

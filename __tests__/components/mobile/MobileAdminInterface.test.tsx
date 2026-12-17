@@ -131,6 +131,7 @@ describe("MobileAdminInterface", () => {
     error: null,
     appMode: "karaoke" as const,
     onModeChange: vi.fn(),
+    tvBackground: { choice: null, changeBackground: vi.fn() },
     onSkip: vi.fn(),
     onPlaybackControl: vi.fn(),
     onRemoveSong: vi.fn(),

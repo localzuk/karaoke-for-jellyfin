@@ -15,6 +15,7 @@ The system has three main interfaces:
 ### What this fork adds
 
 - **Jukebox mode**: a switch on the admin page between Karaoke and Jukebox. Jukebox skips the score, applause and countdown and goes straight to the next song. The choice is remembered across restarts
+- **Animated Christmas backgrounds** for the TV display: five scenes to pick from on the admin page, or shuffle through
 - **Song lists that follow the mode**: in Karaoke mode phones only list songs with lyrics, and the artists and albums that have some. In Jukebox mode they list everything. Open phone pages update when the mode changes
 - **Dark mode** for the phone page: follows the phone's own setting, with a button to override it
 - **Complete search results**: long lists no longer stop loading early, and broad searches are no longer cut short by Jellyfin's default limits
@@ -58,6 +59,12 @@ Mobile-optimized host controls for managing the karaoke session.
 - **Jukebox**: Goes straight to the next song in the queue. Phones list everything
 
 The choice is saved in `/app/data/settings.json` (or `SETTINGS_FILE`). With Docker, mount a volume at `/app/data` to keep it when the container is replaced, as the included `docker-compose.yml` does.
+
+#### TV Background
+
+Choose what the TV shows behind the lyrics: Snowy village, Fairy lights, Cosy fireside, Northern lights, Snowflakes and baubles, or the Classic one. Turn on **Shuffle** to tick several; the TV then changes with each song, or every 5 minutes. Karaoke videos still fill the whole screen. The choice is saved with the mode.
+
+To add a scene, create it in `src/components/tv/scenes` and list it in `index.ts` there. Keep the bright parts near the edges, away from the lyrics.
 
 #### Queue Management
 
@@ -168,7 +175,7 @@ volumes:
 | `JELLYFIN_SERVER_URL`   | URL of your Jellyfin server                                                                                                                                                                     | -                                   | Yes      |
 | `JELLYFIN_API_KEY`      | Jellyfin API key                                                                                                                                                                                | -                                   | Yes      |
 | `JELLYFIN_USERNAME`     | Jellyfin user whose library is searched                                                                                                                                                         | -                                   | Yes      |
-| `SETTINGS_FILE`         | File the admin page's Karaoke/Jukebox choice is saved in                                                                                                                                        | `/app/data/settings.json` in Docker | No       |
+| `SETTINGS_FILE`         | File the admin page's mode and background choices are saved in                                                                                                                                  | `/app/data/settings.json` in Docker | No       |
 | `PLAYLIST_FILTER_REGEX` | Only show playlists whose names match this regex                                                                                                                                                | -                                   | No       |
 | `KARAOKE_VIDEO_LIBRARY` | Name or id of a Jellyfin library holding karaoke videos (MP4 etc.). When set, every video in that library is searchable and plays full-screen. When unset, only `MusicVideo` items are included | -                                   | No       |
 

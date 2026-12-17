@@ -21,6 +21,8 @@ export interface UseTVDisplayReturn {
   autoplayCountdown: number | null;
   transitionState: TransitionState;
   reactions: Reaction[];
+  /** Id of the scene to show, or null for the plain background. */
+  backgroundScene: string | null;
 
   // State setters
   setShowHostControls: (value: boolean) => void;

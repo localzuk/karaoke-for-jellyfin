@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useConfig } from "@/contexts/ConfigContext";
 import { useReactions } from "@/hooks/useReactions";
+import { useTVBackground } from "@/hooks/useTVBackground";
+import { useBackgroundScene } from "@/hooks/useBackgroundScene";
 import { UseTVDisplayReturn } from "./types";
 import { useTransitionState } from "./useTransitionState";
 import { useAutoplay } from "./useAutoplay";
@@ -107,6 +109,9 @@ export function useTVDisplay(): UseTVDisplayReturn {
   // Floating reactions
   const { reactions } = useReactions(socket);
 
+  const { choice } = useTVBackground(socket);
+  const backgroundScene = useBackgroundScene(choice, currentSong?.id);
+
   return {
     isClient,
     isConnected,
@@ -120,6 +125,7 @@ export function useTVDisplay(): UseTVDisplayReturn {
     autoplayCountdown,
     transitionState,
     reactions,
+    backgroundScene,
     setShowHostControls,
     setShowQueuePreview,
     handleRatingComplete,

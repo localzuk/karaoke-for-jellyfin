@@ -3,7 +3,7 @@
 export function BackgroundAnimation() {
   return (
     <>
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="tv-orbs absolute inset-0 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 opacity-20" />
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500 rounded-full opacity-5 animate-pulse" />
         <div
@@ -16,7 +16,7 @@ export function BackgroundAnimation() {
         />
       </div>
 
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="tv-orbs absolute inset-0 overflow-hidden pointer-events-none">
         <div
           className="absolute top-20 left-20 text-4xl text-purple-300 opacity-20 animate-bounce"
           style={{ animationDelay: "0s", animationDuration: "3s" }}

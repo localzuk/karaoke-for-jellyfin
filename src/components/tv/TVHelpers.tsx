@@ -18,7 +18,7 @@ export interface ConnectionStatusProps {
 
 export function ConnectionStatus({ isConnected }: ConnectionStatusProps) {
   return (
-    <div className="absolute top-4 right-4 z-50 space-y-2">
+    <div className="tv-corner absolute top-4 right-4 z-50 space-y-2">
       <div
         data-testid="connection-status"
         className={`flex items-center px-3 py-1 rounded-full text-sm ${

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useWebSocket } from "@/hooks/useWebSocket";
+import { useTVBackground } from "@/hooks/useTVBackground";
 import { MobileAdminInterface } from "@/components/mobile/MobileAdminInterface";
 import { UserSetup } from "@/components/mobile/UserSetup";
 
@@ -11,6 +12,7 @@ export default function AdminPage() {
   const [isClient, setIsClient] = useState(false);
 
   const {
+    socket,
     isConnected,
     joinSession,
     session,
@@ -25,6 +27,7 @@ export default function AdminPage() {
     removeSong,
     reorderQueue,
   } = useWebSocket();
+  const tvBackground = useTVBackground(socket);
 
   // Prevent hydration mismatch by only rendering WebSocket-dependent content on client
   useEffect(() => {
@@ -88,6 +91,7 @@ export default function AdminPage() {
       error={error}
       appMode={appMode}
       onModeChange={changeAppMode}
+      tvBackground={tvBackground}
       onSkip={skipSong}
       onPlaybackControl={playbackControl}
       onRemoveSong={removeSong}

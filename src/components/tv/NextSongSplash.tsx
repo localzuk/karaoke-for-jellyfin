@@ -45,9 +45,9 @@ export function NextSongSplash({
   return (
     <div
       data-testid="next-song-splash"
-      className={`fixed inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 z-50 flex items-center justify-center transition-opacity duration-300 ${isVisible ? "opacity-100" : "opacity-0"}`}
+      className={`tv-cover fixed inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 z-50 flex items-center justify-center transition-opacity duration-300 ${isVisible ? "opacity-100" : "opacity-0"}`}
     >
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="tv-orbs absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-purple-500/20 rounded-full animate-pulse" />
         <div
           className="absolute top-3/4 right-1/4 w-24 h-24 bg-blue-500/20 rounded-full animate-pulse"
@@ -141,7 +141,7 @@ export function NextSongSplash({
           </div>
         </div>
       </div>
-      <div className="absolute bottom-8 right-8 text-gray-400 text-sm">
+      <div className="tv-small-print absolute bottom-8 right-8 text-gray-400 text-sm">
         Press &quot;S&quot; to skip • Press &quot;Space&quot; to start early
       </div>
     </div>

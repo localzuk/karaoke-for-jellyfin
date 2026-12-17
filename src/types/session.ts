@@ -24,6 +24,13 @@ export interface QueueOperationResult {
 /** What happens when a song ends; see server/app-mode.js. */
 export type AppMode = "karaoke" | "jukebox";
 
+/** The host's pick for the TV page; names are scene ids (components/tv/scenes). */
+export interface TVBackgroundChoice {
+  selected: string[];
+  /** Change scene with each song, instead of showing just the one. */
+  shuffle: boolean;
+}
+
 export interface KaraokeSession {
   id: string;
   name: string;

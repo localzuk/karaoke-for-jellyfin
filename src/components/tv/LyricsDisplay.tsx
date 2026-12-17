@@ -42,7 +42,7 @@ export function LyricsDisplay({
       className="min-h-screen flex flex-col p-8 relative"
     >
       {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
+      <div className="tv-orbs absolute inset-0 opacity-5">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-600 to-blue-600"></div>
         <div
           className="absolute inset-0"
@@ -79,7 +79,7 @@ export function LyricsDisplay({
       />
 
       {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="tv-orbs absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-purple-500 rounded-full opacity-10 animate-pulse"></div>
         <div
           className="absolute bottom-1/4 right-1/4 w-24 h-24 bg-blue-500 rounded-full opacity-10 animate-pulse"

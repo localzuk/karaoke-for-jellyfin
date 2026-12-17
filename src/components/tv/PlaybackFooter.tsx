@@ -38,10 +38,12 @@ export function PlaybackFooter({
         </div>
 
         <div className="flex items-center justify-between text-sm text-gray-500 mt-2">
-          <span data-testid="playback-current-time">
+          <span data-testid="playback-current-time" className="tv-small-print">
             {formatTime(currentTime)}
           </span>
-          <span data-testid="playback-duration">{formatTime(duration)}</span>
+          <span data-testid="playback-duration" className="tv-small-print">
+            {formatTime(duration)}
+          </span>
         </div>
       </div>
 

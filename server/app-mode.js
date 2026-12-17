@@ -1,6 +1,3 @@
-const fs = require("fs");
-const path = require("path");
-
 const APP_MODES = ["karaoke", "jukebox"];
 const DEFAULT_MODE = "karaoke";
 
@@ -8,33 +5,17 @@ const DEFAULT_MODE = "karaoke";
  * The host's choice of what happens when a song ends:
  * - "karaoke": score, applause and a next-up splash, then the next song
  * - "jukebox": the next song straight away
- *
- * Kept in a small file so it survives restarts. If the file can't be read or
- * written the mode still works, it just isn't remembered.
  */
-function createAppMode({ file }) {
-  let mode = DEFAULT_MODE;
-  try {
-    const saved = JSON.parse(fs.readFileSync(file, "utf8")).mode;
-    if (APP_MODES.includes(saved)) mode = saved;
-  } catch (error) {
-    if (error.code !== "ENOENT") {
-      console.warn(`Could not read ${file}:`, error.message);
-    }
-  }
-
+function createAppMode({ settings }) {
   return {
-    get: () => mode,
+    get() {
+      const mode = settings.get("mode");
+      return APP_MODES.includes(mode) ? mode : DEFAULT_MODE;
+    },
     /** Returns false, changing nothing, if newMode isn't a known mode. */
     set(newMode) {
       if (!APP_MODES.includes(newMode)) return false;
-      mode = newMode;
-      try {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, JSON.stringify({ mode }));
-      } catch (error) {
-        console.warn(`Could not save ${file}:`, error.message);
-      }
+      settings.set("mode", newMode);
       return true;
     },
   };

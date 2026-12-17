@@ -3,10 +3,12 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { createAppMode, isStaleSongEnd } from "../../server/app-mode";
+import { createSettings } from "../../server/settings";
 
 describe("app mode", () => {
   let dir: string;
   let file: string;
+  const open = () => createAppMode({ settings: createSettings({ file }) });
 
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-mode-"));
@@ -20,17 +22,17 @@ describe("app mode", () => {
   });
 
   it("starts in karaoke mode", () => {
-    expect(createAppMode({ file }).get()).toBe("karaoke");
+    expect(open().get()).toBe("karaoke");
     expect(console.warn).not.toHaveBeenCalled();
   });
 
   it("remembers the mode across restarts", () => {
-    expect(createAppMode({ file }).set("jukebox")).toBe(true);
-    expect(createAppMode({ file }).get()).toBe("jukebox");
+    expect(open().set("jukebox")).toBe(true);
+    expect(open().get()).toBe("jukebox");
   });
 
   it("rejects unknown modes", () => {
-    const appMode = createAppMode({ file });
+    const appMode = open();
     expect(appMode.set("disco")).toBe(false);
     expect(appMode.set(undefined)).toBe(false);
     expect(appMode.get()).toBe("karaoke");
@@ -39,12 +41,18 @@ describe("app mode", () => {
   it("falls back to karaoke when the file is damaged", () => {
     fs.mkdirSync(path.dirname(file));
     fs.writeFileSync(file, "{nope");
-    expect(createAppMode({ file }).get()).toBe("karaoke");
+    expect(open().get()).toBe("karaoke");
+  });
+
+  it("keeps the other settings in the file", () => {
+    createSettings({ file }).set("other", 1);
+    open().set("jukebox");
+    expect(createSettings({ file }).get("other")).toBe(1);
   });
 
   it("still switches when the file can't be saved", () => {
     fs.writeFileSync(path.join(dir, "data"), "a file, not a folder");
-    const appMode = createAppMode({ file });
+    const appMode = open();
     expect(appMode.set("jukebox")).toBe(true);
     expect(appMode.get()).toBe("jukebox");
     expect(console.warn).toHaveBeenCalled();
