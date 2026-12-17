@@ -15,7 +15,7 @@ The system has three main interfaces:
 ### What this fork adds
 
 - **Jukebox mode**: a switch on the admin page between Karaoke and Jukebox. Jukebox skips the score, applause and countdown and goes straight to the next song. The choice is remembered across restarts
-- **Animated Christmas backgrounds** for the TV display: five scenes to pick from on the admin page, or shuffle through
+- **Animated Christmas backgrounds** for the TV display: ten scenes to pick from on the admin page, or shuffle through
 - **Song lists that follow the mode**: in Karaoke mode phones only list songs with lyrics, and the artists and albums that have some. In Jukebox mode they list everything. Open phone pages update when the mode changes
 - **Dark mode** for the phone page: follows the phone's own setting, with a button to override it
 - **Complete search results**: long lists no longer stop loading early, and broad searches are no longer cut short by Jellyfin's default limits
@@ -62,7 +62,7 @@ The choice is saved in `/app/data/settings.json` (or `SETTINGS_FILE`). With Dock
 
 #### TV Background
 
-Choose what the TV shows behind the lyrics: Snowy village, Fairy lights, Cosy fireside, Northern lights, Snowflakes and baubles, or the Classic one. Turn on **Shuffle** to tick several; the TV then changes with each song, or every 5 minutes. Karaoke videos still fill the whole screen. The choice is saved with the mode.
+Choose what the TV shows behind the lyrics: Snowy village, Fairy lights, Cosy fireside, Northern lights, Snowflakes and baubles, Christmas train, Candlelit window, Waving snowmen, Christmas market, Gingerbread land, or the Classic one. Turn on **Shuffle** to tick several; the TV then changes with each song, or every 5 minutes. Karaoke videos still fill the whole screen. The choice is saved with the mode.
 
 To add a scene, create it in `src/components/tv/scenes` and list it in `index.ts` there. Keep the bright parts near the edges, away from the lyrics.
 

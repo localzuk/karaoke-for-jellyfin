@@ -1,29 +1,8 @@
-// The cottages, church and pine trees of the snowy village.
+// The cottages and church of the snowy village.
 import { type Ctx, disc, glow, shape } from "./draw";
 
 /** x, ground y, size, wall colour */
 export type House = [number, number, number, string];
-
-export function pine(ctx: Ctx, x: number, y: number, h: number) {
-  for (let i = 0; i < 4; i++) {
-    const top = y - h + (i * h) / 5;
-    const half = h * (0.14 + i * 0.07);
-    const low = top + h * 0.36;
-    shape(ctx, "#12263a", [
-      [x, top],
-      [x + half, low],
-      [x - half, low],
-    ]);
-    const cap = half * 0.62;
-    shape(ctx, "#8296bd", [
-      [x, top],
-      [x + cap, top + h * 0.22],
-      [x + cap * 0.3, top + h * 0.17],
-      [x - cap * 0.4, top + h * 0.23],
-      [x - cap, top + h * 0.2],
-    ]);
-  }
-}
 
 export function house(ctx: Ctx, [x, y, s, wall]: House) {
   const w = 52 * s;

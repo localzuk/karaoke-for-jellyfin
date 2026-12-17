@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AdminBackgroundSelector } from "@/components/mobile/admin/AdminBackgroundSelector";
+import { SCENES } from "@/components/tv/scenes";
 import type { TVBackgroundChoice } from "@/types";
 
 describe("AdminBackgroundSelector", () => {
@@ -20,7 +21,7 @@ describe("AdminBackgroundSelector", () => {
 
   it("offers the scenes and the classic background, marking the chosen one", () => {
     show({ selected: ["snowflakes"], shuffle: false });
-    expect(screen.getAllByRole("button")).toHaveLength(6);
+    expect(screen.getAllByRole("button")).toHaveLength(SCENES.length + 1);
     expect(screen.getByTestId("background-snowflakes")).toHaveAttribute(
       "aria-pressed",
       "true"

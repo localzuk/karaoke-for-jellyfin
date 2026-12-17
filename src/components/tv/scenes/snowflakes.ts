@@ -11,6 +11,7 @@ import {
   glowSprite,
   stamp,
   wrap,
+  behindText,
 } from "./draw";
 import { twinkling } from "./particles";
 import { drawFlake, drawBauble } from "./ornaments";
@@ -81,12 +82,10 @@ function animate() {
     sparkles(ctx, t);
     for (const f of flakes) {
       ctx.save();
-      ctx.translate(
-        f.x + Math.sin(t * f.pace + f.phase) * f.sway,
-        wrap(f.y + f.speed * t, H + 100) - 50
-      );
+      const x = f.x + Math.sin(t * f.pace + f.phase) * f.sway;
+      ctx.translate(x, wrap(f.y + f.speed * t, H + 100) - 50);
       ctx.rotate(t * f.spin + f.phase);
-      stamp(ctx, f.image, 0, 0, f.size, f.alpha);
+      stamp(ctx, f.image, 0, 0, f.size, f.alpha * (0.4 + behindText(x) * 0.6));
       ctx.restore();
     }
     baubles.forEach((b, i) => {

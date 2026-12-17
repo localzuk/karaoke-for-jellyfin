@@ -10,6 +10,7 @@ import {
   sprite,
   stamp,
   wrap,
+  behindText,
 } from "./draw";
 
 export function fallingSnow(count: number, seed: number): Frame {
@@ -34,9 +35,10 @@ export function fallingSnow(count: number, seed: number): Frame {
   });
   return (ctx, t) => {
     for (const f of flakes) {
-      const x = f.x + f.drift * t + Math.sin(t * f.pace + f.phase) * f.sway;
+      const sway = Math.sin(t * f.pace + f.phase) * f.sway;
+      const x = wrap(f.x + f.drift * t + sway, W + 40) - 20;
       const y = wrap(f.y + f.speed * t, H + 40) - 20;
-      stamp(ctx, flake, wrap(x, W + 40) - 20, y, f.size, f.alpha);
+      stamp(ctx, flake, x, y, f.size, f.alpha * behindText(x));
     }
   };
 }

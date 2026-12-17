@@ -82,10 +82,12 @@ export function shape(
 /** Makes a small picture once, to be stamped many times. */
 export function sprite(
   size: number,
-  draw: (ctx: Ctx) => void
+  draw: (ctx: Ctx) => void,
+  height = size
 ): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
+  canvas.width = size;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (ctx) draw(ctx);
   return canvas;
@@ -110,3 +112,10 @@ export function stamp(
 /** Positions wrap round, so things leaving one edge return at the other. */
 export const wrap = (value: number, length: number) =>
   ((value % length) + length) % length;
+
+/**
+ * How strongly to draw something that drifts across the screen: fully at the
+ * sides, faintly in the middle, so it never competes with the lyrics.
+ */
+export const behindText = (x: number) =>
+  0.4 + 0.6 * Math.min(1, Math.abs(x - W / 2) / (W / 2)) ** 2;

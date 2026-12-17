@@ -13,7 +13,8 @@ import {
   stamp,
 } from "./draw";
 import { fallingSnow } from "./particles";
-import { type House, pine, house, church } from "./villageBuildings";
+import { type House, house, church } from "./villageBuildings";
+import { hill, pine } from "./landscape";
 
 const HOUSES: House[] = [
   [70, 612, 1.15, "#4a2c3a"],
@@ -32,22 +33,6 @@ const TREES = [
   [1130, 622, 110],
   [1275, 650, 135],
 ];
-
-function hill(
-  ctx: Ctx,
-  base: number,
-  swell: number,
-  offset: number,
-  colour: string
-) {
-  const points = [[0, H]];
-  for (let x = 0; x <= W; x += 20) {
-    const dip = Math.cos(((x - W / 2) / W) * Math.PI) * 26; // lower in the middle
-    points.push([x, base + dip + Math.sin(x / 170 + offset) * swell]);
-  }
-  points.push([W, H]);
-  shape(ctx, colour, points);
-}
 
 function paint(ctx: Ctx) {
   fillSky(ctx, "#070b22", "#101a44", "#27336a");

@@ -193,6 +193,10 @@ input[type="password"]:focus {
 .tv-scene ~ * :is(.opacity-50, .opacity-60, .opacity-70, .opacity-75) {
   opacity: 1;
 }
+/* Pulsing text is at half strength half of the time */
+.tv-scene ~ * .animate-pulse {
+  animation: none;
+}
 /* Small print near the bright edges gets a backing of its own */
 .tv-scene ~ * .tv-small-print {
   padding: 0.1em 0.5em;
