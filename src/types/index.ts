@@ -53,3 +53,16 @@ export type {
   OptionalFields,
   TypeGuard,
 } from "./socket";
+export type {
+  GameKind,
+  GamePhase,
+  GameSong,
+  GameOption,
+  GamePlayer,
+  GameAudio,
+  GameAnswer,
+  GameState,
+  GameSettings,
+  ExcludedItem,
+  GameExclusions,
+} from "./game";

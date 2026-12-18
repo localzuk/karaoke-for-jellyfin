@@ -129,6 +129,18 @@ describe("TV Display Page", () => {
     expect(document.body.innerHTML).not.toBe("");
   });
 
+  it("shows the game instead of the songs in games mode", () => {
+    const games = mockUseWebSocket as { appMode?: string };
+    games.appMode = "games";
+    try {
+      render(<TVDisplay />);
+      expect(screen.getByTestId("tv-game")).toBeInTheDocument();
+      expect(screen.queryByTestId("tv-interface")).not.toBeInTheDocument();
+    } finally {
+      delete games.appMode;
+    }
+  });
+
   it("shows the TV interface container", () => {
     render(<TVDisplay />);
     expect(screen.getByTestId("tv-interface")).toBeInTheDocument();

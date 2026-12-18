@@ -1,6 +1,6 @@
 "use client";
 
-import { QueueItem, KaraokeSession } from "@/types";
+import { AppMode, QueueItem, KaraokeSession } from "@/types";
 import { MusicalNoteIcon } from "@heroicons/react/24/outline";
 import { BackgroundAnimation } from "@/components/tv/waiting/BackgroundAnimation";
 import { ConnectionStatus } from "@/components/tv/waiting/ConnectionStatus";
@@ -13,6 +13,8 @@ interface WaitingScreenProps {
   isConnected: boolean;
   /** Playlist that auto-fills the queue (AUTOPLAY_PLAYLIST), if configured */
   autoplayPlaylist?: string;
+  /** Jukebox mode shows "Jukebox" as the title instead of "Karaoke". */
+  appMode?: AppMode | null;
 }
 
 export function WaitingScreen({
@@ -20,6 +22,7 @@ export function WaitingScreen({
   session,
   isConnected,
   autoplayPlaylist,
+  appMode,
 }: WaitingScreenProps) {
   const nextSongs = queue.filter(item => item.status === "pending").slice(0, 3);
   const totalSongs = queue.filter(item => item.status === "pending").length;
@@ -39,7 +42,7 @@ export function WaitingScreen({
               data-testid="app-title"
               className="text-7xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent"
             >
-              Karaoke
+              {appMode === "jukebox" ? "Jukebox" : "Karaoke"}
             </h1>
           </div>
           <p className="text-2xl text-gray-400">For Jellyfin</p>

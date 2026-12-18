@@ -13,7 +13,7 @@ export function JoinCode() {
               ? window.location.origin
               : "http://localhost:3000"
           }
-          size={80}
+          size={120}
           className="opacity-60 hover:opacity-100 transition-opacity duration-300"
         />
         <div className="tv-small-print text-xs text-gray-400 mt-1 opacity-60">

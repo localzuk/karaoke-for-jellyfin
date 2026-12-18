@@ -6,6 +6,10 @@ const next = require("next");
 const { Server } = require("socket.io");
 const fetch = require("node-fetch");
 const { handleSendReaction } = require("./server/reactions");
+const { createGame } = require("./server/game/engine");
+const { createGameExclusions } = require("./server/game/exclusions");
+const { createGameSources } = require("./server/game/sources");
+const { registerGame } = require("./server/game/register");
 const { createAppMode, isStaleSongEnd } = require("./server/app-mode");
 const { createSettings } = require("./server/settings");
 const {
@@ -296,6 +300,31 @@ app.prepare().then(() => {
   // Read by the API routes (src/lib/appMode.ts) to decide which songs to list
   globalThis.getKaraokeAppMode = appMode.get;
 
+  // Music quiz games, played on the phones while the TV asks the questions
+  const gameExclusions = createGameExclusions({ settings });
+  const game = createGame({
+    ...createGameSources({ appBaseUrl: `http://${hostname}:${port}` }),
+    getExclusions: gameExclusions.get,
+    broadcast: state => io.emit("game-state", state),
+  });
+
+  // Songs wait while a game is on; the TV plays the game's music instead
+  const pauseForGames = () => {
+    const state = currentSession?.playbackState;
+    if (!state?.isPlaying) return;
+    state.isPlaying = false;
+    io.to(currentSession.id || "main-session").emit(
+      "playback-state-changed",
+      state
+    );
+  };
+  const enterGamesMode = () => {
+    pauseForGames();
+    if (appMode.get() !== "games" && appMode.set("games")) {
+      io.emit("app-mode-changed", "games");
+    }
+  };
+
   // Jukebox mode: move on as soon as a song ends, with no score or splash.
   // "song-ended" is only sent when nothing follows, so the TV goes directly
   // from one song to the next without showing the waiting screen.
@@ -369,6 +398,14 @@ app.prepare().then(() => {
       socket,
       tvBackground,
       isInSession: () => connectedUsers.has(socket.id),
+    });
+    registerGame({
+      io,
+      socket,
+      game,
+      exclusions: gameExclusions,
+      isInSession: () => connectedUsers.has(socket.id),
+      onStart: enterGamesMode,
     });
 
     // Auto-join for TV display
@@ -1050,8 +1087,11 @@ app.prepare().then(() => {
         });
         return;
       }
+      const wasGames = appMode.get() === "games";
       if (appMode.set(mode)) {
         console.log("App mode set to:", mode);
+        if (mode === "games") pauseForGames();
+        else if (wasGames) game.stop();
         io.emit("app-mode-changed", mode);
       }
     });

@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useTVBackground } from "@/hooks/useTVBackground";
+import { useGame } from "@/hooks/useGame";
+import { useGameExclusions } from "@/hooks/useGameExclusions";
 import { MobileAdminInterface } from "@/components/mobile/MobileAdminInterface";
 import { UserSetup } from "@/components/mobile/UserSetup";
 
@@ -28,6 +30,8 @@ export default function AdminPage() {
     reorderQueue,
   } = useWebSocket();
   const tvBackground = useTVBackground(socket);
+  const game = useGame(socket);
+  const gameExclusions = useGameExclusions(socket);
 
   // Prevent hydration mismatch by only rendering WebSocket-dependent content on client
   useEffect(() => {
@@ -92,6 +96,8 @@ export default function AdminPage() {
       appMode={appMode}
       onModeChange={changeAppMode}
       tvBackground={tvBackground}
+      game={game}
+      gameExclusions={gameExclusions}
       onSkip={skipSong}
       onPlaybackControl={playbackControl}
       onRemoveSong={removeSong}

@@ -6,42 +6,15 @@ import { RatingAnimation } from "@/components/tv/RatingAnimation";
 import { NextSongSplash } from "@/components/tv/NextSongSplash";
 import type { AppConfig } from "@/lib/config";
 import type {
+  AppMode,
   TransitionState,
   QueueItem,
   PlaybackState,
   KaraokeSession,
 } from "@/types";
 
-export interface ConnectionStatusProps {
-  isConnected: boolean;
-}
-
-export function ConnectionStatus({ isConnected }: ConnectionStatusProps) {
-  return (
-    <div className="tv-corner absolute top-4 right-4 z-50 space-y-2">
-      <div
-        data-testid="connection-status"
-        className={`flex items-center px-3 py-1 rounded-full text-sm ${
-          isConnected
-            ? "bg-green-900 text-green-300"
-            : "bg-red-900 text-red-300"
-        }`}
-      >
-        <div
-          className={`w-2 h-2 rounded-full mr-2 ${
-            isConnected ? "bg-green-400" : "bg-red-400"
-          }`}
-        />
-        {isConnected ? "Connected" : "Disconnected"}
-      </div>
-
-      <div className="flex items-center px-3 py-1 rounded-full text-xs bg-blue-900 text-blue-300">
-        <div className="w-2 h-2 rounded-full mr-2 bg-blue-400" />
-        Audio Ready
-      </div>
-    </div>
-  );
-}
+export { ConnectionStatus } from "./TVConnectionStatus";
+export type { ConnectionStatusProps } from "./TVConnectionStatus";
 
 export interface AutoplayCountdownOverlayProps {
   countdown: number;
@@ -75,6 +48,8 @@ export interface MainContentProps {
   queue: QueueItem[];
   session: KaraokeSession | null;
   config: AppConfig;
+  /** Names the waiting screen after the mode. */
+  appMode?: AppMode | null;
   onRatingComplete: () => void;
   onNextSongComplete: () => void;
 }
@@ -87,6 +62,7 @@ export function MainContent({
   queue,
   session,
   config,
+  appMode,
   onRatingComplete,
   onNextSongComplete,
 }: MainContentProps) {
@@ -142,6 +118,7 @@ export function MainContent({
       session={session}
       isConnected={isConnected}
       autoplayPlaylist={config.autoplayPlaylist}
+      appMode={appMode}
     />
   );
 }

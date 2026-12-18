@@ -5,7 +5,11 @@ declare global {
   var getKaraokeAppMode: (() => AppMode) | undefined;
 }
 
-/** Karaoke mode only offers songs you can sing along to; jukebox, everything. */
+/**
+ * Karaoke mode only offers songs you can sing along to; the others, everything
+ * (in games mode songs are only searched for to leave them out of the games).
+ */
 export function lyricsRequired(): boolean {
-  return globalThis.getKaraokeAppMode?.() !== "jukebox";
+  const mode = globalThis.getKaraokeAppMode?.();
+  return mode !== "jukebox" && mode !== "games";
 }

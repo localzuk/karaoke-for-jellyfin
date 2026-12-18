@@ -1,4 +1,6 @@
+import { Socket } from "socket.io-client";
 import {
+  AppMode,
   TransitionState,
   QueueItem,
   PlaybackState,
@@ -9,6 +11,8 @@ import { Reaction } from "@/hooks/useReactions";
 
 export interface UseTVDisplayReturn {
   // State
+  socket: Socket | null;
+  appMode: AppMode | null;
   isClient: boolean;
   isConnected: boolean;
   error: string | null;

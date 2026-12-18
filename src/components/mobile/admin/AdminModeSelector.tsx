@@ -13,6 +13,12 @@ const MODES: { mode: AppMode; label: string; description: string }[] = [
     label: "Jukebox",
     description: "Goes straight to the next song in the queue",
   },
+  {
+    mode: "games",
+    label: "Games",
+    description:
+      "Music quizzes played on phones; songs wait until you switch back",
+  },
 ];
 
 interface AdminModeSelectorProps {
@@ -31,7 +37,7 @@ export function AdminModeSelector({
       className="bg-white rounded-lg p-4 shadow-sm border"
     >
       <h3 className="text-sm font-medium text-gray-500 mb-3">Mode</h3>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {MODES.map(option => (
           <button
             key={option.mode}
@@ -39,7 +45,7 @@ export function AdminModeSelector({
             aria-pressed={mode === option.mode}
             disabled={mode === null}
             onClick={() => onModeChange(option.mode)}
-            className={`px-4 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 ${
+            className={`px-2 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 ${
               mode === option.mode
                 ? "bg-purple-600 text-white"
                 : "bg-gray-100 hover:bg-gray-200 text-gray-700"

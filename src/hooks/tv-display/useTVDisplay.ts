@@ -36,7 +36,10 @@ export function useTVDisplay(): UseTVDisplayReturn {
     startNextSong,
     setSongCompletedHandler,
     error,
+    appMode,
   } = useWebSocket();
+  // Songs wait while a game is on, so nothing starts them
+  const playsSongs = appMode !== "games";
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -64,7 +67,7 @@ export function useTVDisplay(): UseTVDisplayReturn {
   const { autoplayCountdown } = useAutoplay({
     currentSong,
     queue,
-    isConnected,
+    isConnected: isConnected && playsSongs,
     session,
     playbackState,
     transitionState,
@@ -113,6 +116,8 @@ export function useTVDisplay(): UseTVDisplayReturn {
   const backgroundScene = useBackgroundScene(choice, currentSong?.id);
 
   return {
+    socket,
+    appMode,
     isClient,
     isConnected,
     error,

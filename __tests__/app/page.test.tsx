@@ -121,6 +121,18 @@ describe("Home Page", () => {
     );
   });
 
+  it("shows the game instead of the songs in games mode", async () => {
+    const games = mockUseWebSocket as { appMode: string };
+    games.appMode = "games";
+    try {
+      render(<Home />);
+      expect(await screen.findByTestId("phone-game")).toBeInTheDocument();
+      expect(screen.queryByTestId("search-content")).not.toBeInTheDocument();
+    } finally {
+      games.appMode = "karaoke";
+    }
+  });
+
   it("renders without crashing", () => {
     render(<Home />);
     // The component should exist in the DOM

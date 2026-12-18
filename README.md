@@ -15,6 +15,8 @@ The system has three main interfaces:
 ### What this fork adds
 
 - **Jukebox mode**: a switch on the admin page between Karaoke and Jukebox. Jukebox skips the score, applause and countdown and goes straight to the next song. The choice is remembered across restarts
+- **Music quiz games**: a Games mode where everyone plays on their phones. Guess the song from its first ten seconds (faster answers score more) or from a line of its lyrics, picking from eight songs each round. The host can leave artists, albums and songs out of the games
+- **Bigger QR code** on the TV, so phones can join from across the room
 - **Animated Christmas backgrounds** for the TV display: ten scenes to pick from on the admin page, or shuffle through
 - **Song lists that follow the mode**: in Karaoke mode phones only list songs with lyrics, and the artists and albums that have some. In Jukebox mode they list everything. Open phone pages update when the mode changes
 - **Dark mode** for the phone page: follows the phone's own setting, with a button to override it
@@ -57,8 +59,20 @@ Mobile-optimized host controls for managing the karaoke session.
 
 - **Karaoke**: After each song, shows a score with applause, then the next-up countdown. Phones only list songs with lyrics, and the artists and albums that have some
 - **Jukebox**: Goes straight to the next song in the queue. Phones list everything
+- **Games**: Music quizzes instead of songs (see below). The queue waits, paused, until you switch back
 
 The choice is saved in `/app/data/settings.json` (or `SETTINGS_FILE`). With Docker, mount a volume at `/app/data` to keep it when the container is replaced, as the included `docker-compose.yml` does.
+
+#### Games
+
+On the **Games** tab, pick a game and how many rounds (5 to 20), then press **Start the game**. This switches everything to Games mode: the TV shows a large QR code, and anyone who opens the phone page joins in under the name they use for the queue.
+
+- **Name that intro**: the TV plays the first ten seconds of a song. Players pick it from eight songs on their phones; a right answer scores 1,000 points straight away, falling to 500 by the end of the 20 seconds
+- **Name that lyric**: the TV shows a line from a song (never one with the title in it), and the song plays from that line once the answer is shown. A right answer scores the same way: the faster, the more points
+
+Each round offers eight songs by eight different artists, so the artist never gives the answer away. Each round then shows the answer, the album cover and the scores so far; the last shows the winners. A round ends early once everyone has answered. Intros come from songs at least 30 seconds long, lyrics from songs that have them.
+
+Under **Music in the games**, press **Choose the music** for a list of every artist, with their albums and songs inside. Untick anything to keep it out of the games, both as an answer and among the choices; tick it again to put it back. Filter the list by name, or switch to **Left out** to see only what is unticked. The choice is saved with the other settings.
 
 #### TV Background
 

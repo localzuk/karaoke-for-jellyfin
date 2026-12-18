@@ -1,5 +1,5 @@
 // Jellyfin service — composed class and re-exports
-import { MediaItem, Album, Artist } from "@/types";
+import { MediaItem, Album, Artist, GameSong } from "@/types";
 import { JellyfinClient } from "./client";
 import { searchArtists } from "./artists";
 import { searchAlbums, getSongsByAlbumId } from "./albums";
@@ -9,6 +9,7 @@ import {
   getMediaMetadata,
 } from "./songs";
 import { getLyrics, hasLyrics } from "./lyrics";
+import { getGameSongs } from "./gameSongs";
 import { performSearch, sortByRelevance, searchByArtist } from "./search";
 
 export type { JellyfinContext } from "./types";
@@ -117,6 +118,10 @@ export class JellyfinService extends JellyfinClient {
   async hasLyrics(itemId: string): Promise<boolean> {
     const ctx = await this.ensureAuth();
     return hasLyrics(ctx, itemId);
+  }
+
+  async getGameSongs(): Promise<GameSong[]> {
+    return getGameSongs(await this.ensureAuth());
   }
 }
 

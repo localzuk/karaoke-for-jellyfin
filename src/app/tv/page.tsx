@@ -16,10 +16,14 @@ import {
 } from "@/components/tv/TVHelpers";
 import { isVideoMediaItem } from "@/lib/mediaType";
 import { useConfig } from "@/contexts/ConfigContext";
+import { TVGameScreen } from "@/components/tv/game/TVGameScreen";
+import { KeyboardHelp } from "@/components/tv/KeyboardHelp";
 
 export default function TVDisplay() {
   const config = useConfig();
   const {
+    socket,
+    appMode,
     isClient,
     isConnected,
     error,
@@ -52,6 +56,10 @@ export default function TVDisplay() {
         <div className="text-white text-xl">Loading TV display...</div>
       </div>
     );
+  }
+
+  if (appMode === "games") {
+    return <TVGameScreen {...{ socket, isConnected, backgroundScene }} />;
   }
 
   // A karaoke video covers the whole screen, so don't animate behind it
@@ -90,6 +98,7 @@ export default function TVDisplay() {
         queue={queue}
         session={session}
         config={config}
+        appMode={appMode}
         onRatingComplete={handleRatingComplete}
         onNextSongComplete={handleNextSongComplete}
       />
@@ -133,12 +142,7 @@ export default function TVDisplay() {
 
       <FloatingReactions reactions={reactions} />
 
-      <div className="tv-corner absolute bottom-4 left-4 max-w-md text-gray-500 text-xs">
-        <div className="bg-black bg-opacity-50 rounded px-3 py-2">
-          Auto-play enabled . H for controls . Q for queue . Space to play/pause
-          . S to skip . Transitions: {transitionState.displayState}
-        </div>
-      </div>
+      <KeyboardHelp displayState={transitionState.displayState} />
     </div>
   );
 }

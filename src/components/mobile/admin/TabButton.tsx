@@ -20,7 +20,7 @@ export function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`flex-1 flex items-center justify-center py-3 px-4 text-sm font-medium border-b-2 transition-colors ${
+      className={`flex-1 flex items-center justify-center py-3 px-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
         active
           ? activeClass
           : "border-transparent text-gray-500 hover:text-gray-700"

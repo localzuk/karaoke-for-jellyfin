@@ -8,17 +8,17 @@ import {
   PlaybackState,
   PlaybackCommand,
 } from "@/types";
-import {
-  Cog6ToothIcon,
-  ExclamationTriangleIcon,
-  QueueListIcon,
-  MusicalNoteIcon,
-} from "@heroicons/react/24/outline";
+import { Cog6ToothIcon } from "@heroicons/react/24/outline";
+import type { GameControl } from "@/hooks/useGame";
 import type { TVBackgroundControl } from "./admin/AdminBackgroundSelector";
 import { AdminPlaybackTab } from "./admin/AdminPlaybackTab";
 import { AdminQueueTab } from "./admin/AdminQueueTab";
 import { AdminEmergencyTab } from "./admin/AdminEmergencyTab";
-import { TabButton } from "./admin/TabButton";
+import { AdminTabBar, type AdminTab } from "./admin/AdminTabBar";
+import {
+  AdminGamesTab,
+  type GameExclusionsControl,
+} from "./admin/AdminGamesTab";
 
 interface MobileAdminInterfaceProps {
   session: KaraokeSession | null;
@@ -31,13 +31,13 @@ interface MobileAdminInterfaceProps {
   appMode: AppMode | null;
   onModeChange: (mode: AppMode) => void;
   tvBackground: TVBackgroundControl;
+  game: GameControl;
+  gameExclusions: GameExclusionsControl;
   onSkip: () => void;
   onPlaybackControl: (command: PlaybackCommand) => void;
   onRemoveSong?: (queueItemId: string) => void;
   onReorderQueue?: (queueItemId: string, newPosition: number) => void;
 }
-
-type AdminTab = "playback" | "queue" | "emergency";
 
 export function MobileAdminInterface({
   session,
@@ -50,6 +50,8 @@ export function MobileAdminInterface({
   appMode,
   onModeChange,
   tvBackground,
+  game,
+  gameExclusions,
   onSkip,
   onPlaybackControl,
   onRemoveSong,
@@ -86,34 +88,11 @@ export function MobileAdminInterface({
           <p className="text-sm text-red-700">{error}</p>
         </div>
       )}
-      <div className="bg-white border-b border-gray-200 sticky top-[73px] z-10">
-        <div className="flex">
-          <TabButton
-            active={activeTab === "playback"}
-            onClick={() => setActiveTab("playback")}
-            activeColor="purple"
-          >
-            <MusicalNoteIcon className="w-4 h-4 mr-1" />
-            Playback
-          </TabButton>
-          <TabButton
-            active={activeTab === "queue"}
-            onClick={() => setActiveTab("queue")}
-            activeColor="purple"
-          >
-            <QueueListIcon className="w-4 h-4 mr-1" />
-            Queue ({pendingQueue.length})
-          </TabButton>
-          <TabButton
-            active={activeTab === "emergency"}
-            onClick={() => setActiveTab("emergency")}
-            activeColor="red"
-          >
-            <ExclamationTriangleIcon className="w-4 h-4 mr-1" />
-            Emergency
-          </TabButton>
-        </div>
-      </div>
+      <AdminTabBar
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        queueLength={pendingQueue.length}
+      />
       <div className="p-4 pb-20">
         {activeTab === "playback" && (
           <AdminPlaybackTab
@@ -132,6 +111,14 @@ export function MobileAdminInterface({
             pendingQueue={pendingQueue}
             onRemoveSong={onRemoveSong}
             onReorderQueue={onReorderQueue}
+          />
+        )}
+        {activeTab === "games" && (
+          <AdminGamesTab
+            appMode={appMode}
+            onModeChange={onModeChange}
+            game={game}
+            gameExclusions={gameExclusions}
           />
         )}
         {activeTab === "emergency" && (

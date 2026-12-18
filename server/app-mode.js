@@ -1,10 +1,11 @@
-const APP_MODES = ["karaoke", "jukebox"];
+const APP_MODES = ["karaoke", "jukebox", "games"];
 const DEFAULT_MODE = "karaoke";
 
 /**
  * The host's choice of what happens when a song ends:
  * - "karaoke": score, applause and a next-up splash, then the next song
  * - "jukebox": the next song straight away
+ * - "games": no songs, but music quiz games on the TV and phones
  */
 function createAppMode({ settings }) {
   return {

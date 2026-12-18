@@ -92,6 +92,18 @@ describe("WaitingScreen", () => {
     expect(screen.getByText("For Jellyfin")).toBeInTheDocument();
   });
 
+  it("is called Jukebox in Jukebox mode", () => {
+    render(
+      <WaitingScreen
+        queue={[]}
+        session={mockSession}
+        isConnected={true}
+        appMode="jukebox"
+      />
+    );
+    expect(screen.getByTestId("app-title")).toHaveTextContent("Jukebox");
+  });
+
   it("shows waiting message when queue is empty", () => {
     render(
       <WaitingScreen queue={[]} session={mockSession} isConnected={true} />

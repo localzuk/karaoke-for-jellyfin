@@ -26,6 +26,7 @@ vi.mock("@heroicons/react/24/outline", () => ({
   ExclamationTriangleIcon: () => <svg data-testid="warning-icon" />,
   QueueListIcon: () => <svg data-testid="queue-list-icon" />,
   MusicalNoteIcon: () => <svg data-testid="musical-note-icon" />,
+  TrophyIcon: () => <svg data-testid="trophy-icon" />,
   XMarkIcon: () => <svg data-testid="x-mark-icon" />,
 }));
 
@@ -132,6 +133,16 @@ describe("MobileAdminInterface", () => {
     appMode: "karaoke" as const,
     onModeChange: vi.fn(),
     tvBackground: { choice: null, changeBackground: vi.fn() },
+    game: {
+      game: null,
+      deadline: null,
+      error: null,
+      join: vi.fn(),
+      answer: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+    },
+    gameExclusions: { exclusions: null, save: vi.fn() },
     onSkip: vi.fn(),
     onPlaybackControl: vi.fn(),
     onRemoveSong: vi.fn(),
@@ -219,6 +230,13 @@ describe("MobileAdminInterface", () => {
     fireEvent.click(screen.getByText(/Queue \(1\)/));
     expect(screen.getByTestId("queue-management")).toBeInTheDocument();
     expect(screen.getByText("Don't Stop Me Now")).toBeInTheDocument();
+  });
+
+  it("shows the games tab", () => {
+    render(<MobileAdminInterface {...defaultProps} />);
+    fireEvent.click(screen.getAllByText("Games")[0]);
+    expect(screen.getByTestId("games-tab")).toBeInTheDocument();
+    expect(screen.getByTestId("game-controls")).toBeInTheDocument();
   });
 
   it("shows emergency controls tab", () => {

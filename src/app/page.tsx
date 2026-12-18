@@ -12,6 +12,7 @@ import { AppHeader } from "@/components/mobile/AppHeader";
 import { useSongHistory } from "@/hooks/useSongHistory";
 import { useTheme } from "@/hooks/useTheme";
 import { PWAInstaller } from "@/components/PWAInstaller";
+import { PhoneGame } from "@/components/mobile/game/PhoneGame";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("search");
@@ -21,6 +22,7 @@ export default function Home() {
   const { theme, toggleTheme } = useTheme();
 
   const {
+    socket,
     isConnected,
     joinSession,
     addSong,
@@ -87,45 +89,55 @@ export default function Home() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      <NavigationTabs
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        queueCount={queue.filter(item => item.status === "pending").length}
-      />
-      {currentSong && <ReactionsPanel onReaction={sendReaction} />}
-      <div className="flex-1 overflow-hidden">
-        {activeTab === "search" && (
-          <div data-testid="search-content">
-            {/* The mode decides which songs are listed, so start afresh */}
-            <SearchInterface
-              key={appMode === "jukebox" ? "jukebox" : "karaoke"}
-              onAddSong={handleAddSong}
-              isConnected={isConnected}
-            />
+      {appMode === "games" ? (
+        <PhoneGame
+          socket={socket}
+          isConnected={isConnected}
+          userName={userName}
+        />
+      ) : (
+        <>
+          <NavigationTabs
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            queueCount={queue.filter(item => item.status === "pending").length}
+          />
+          {currentSong && <ReactionsPanel onReaction={sendReaction} />}
+          <div className="flex-1 overflow-hidden">
+            {activeTab === "search" && (
+              <div data-testid="search-content">
+                {/* The mode decides which songs are listed, so start afresh */}
+                <SearchInterface
+                  key={appMode === "jukebox" ? "jukebox" : "karaoke"}
+                  onAddSong={handleAddSong}
+                  isConnected={isConnected}
+                />
+              </div>
+            )}
+            {activeTab === "queue" && (
+              <div data-testid="queue-content">
+                <QueueView
+                  queue={queue}
+                  currentSong={currentSong}
+                  onRemoveSong={removeSong}
+                  userName={userName}
+                  session={session}
+                />
+              </div>
+            )}
+            {activeTab === "my-songs" && (
+              <div data-testid="my-songs-content">
+                <MySongs
+                  favorites={favorites}
+                  recentHistory={recentHistory}
+                  onToggleFavorite={toggleFavorite}
+                  onAddSong={handleAddSong}
+                />
+              </div>
+            )}
           </div>
-        )}
-        {activeTab === "queue" && (
-          <div data-testid="queue-content">
-            <QueueView
-              queue={queue}
-              currentSong={currentSong}
-              onRemoveSong={removeSong}
-              userName={userName}
-              session={session}
-            />
-          </div>
-        )}
-        {activeTab === "my-songs" && (
-          <div data-testid="my-songs-content">
-            <MySongs
-              favorites={favorites}
-              recentHistory={recentHistory}
-              onToggleFavorite={toggleFavorite}
-              onAddSong={handleAddSong}
-            />
-          </div>
-        )}
-      </div>
+        </>
+      )}
       <PWAInstaller />
     </div>
   );

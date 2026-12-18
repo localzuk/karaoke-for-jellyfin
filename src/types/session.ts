@@ -21,8 +21,9 @@ export interface QueueOperationResult {
   newQueue?: QueueItem[];
 }
 
-/** What happens when a song ends; see server/app-mode.js. */
-export type AppMode = "karaoke" | "jukebox";
+/** Karaoke or jukebox (what happens when a song ends), or music quiz games;
+ * see server/app-mode.js. */
+export type AppMode = "karaoke" | "jukebox" | "games";
 
 /** The host's pick for the TV page; names are scene ids (components/tv/scenes). */
 export interface TVBackgroundChoice {
