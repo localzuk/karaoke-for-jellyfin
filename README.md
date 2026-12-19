@@ -14,7 +14,7 @@ The system has three main interfaces:
 
 ### What this fork adds
 
-- **Jukebox mode**: a switch on the admin page between Karaoke and Jukebox. Jukebox skips the score, applause and countdown and goes straight to the next song. The choice is remembered across restarts
+- **Jukebox mode**: a switch on the admin page between Karaoke and Jukebox. Jukebox skips the score, applause and countdown and goes straight to the next song. The choice is remembered across restarts. Jukebox mode can also play a Jellyfin playlist, in order or shuffled, once or forever, whenever nobody has queued a song
 - **Music quiz games**: a Games mode where everyone plays on their phones. Guess the song from its first ten seconds (faster answers score more) or from a line of its lyrics, picking from eight songs each round. The host can leave artists, albums and songs out of the games
 - **Bigger QR code** on the TV, so phones can join from across the room
 - **Animated Christmas backgrounds** for the TV display: ten scenes to pick from on the admin page, or shuffle through
@@ -62,6 +62,17 @@ Mobile-optimized host controls for managing the karaoke session.
 - **Games**: Music quizzes instead of songs (see below). The queue waits, paused, until you switch back
 
 The choice is saved in `/app/data/settings.json` (or `SETTINGS_FILE`). With Docker, mount a volume at `/app/data` to keep it when the container is replaced, as the included `docker-compose.yml` does.
+
+#### Jukebox playlist
+
+In Jukebox mode, the Playback tab has a **Playlist** box. Pick one of your Jellyfin playlists and it plays whenever nobody has queued a song, so the music never stops. Songs added from phones still play first, and the playlist carries on after them.
+
+- **Shuffle** plays the songs in a random order, shuffled again each time round
+- **Play forever** starts the playlist again when it reaches the end; turn it off to play it once
+- **Start again** goes back to the first song; changing the playlist or shuffle does too
+- **No playlist** turns it off
+
+The playlist only plays in Jukebox mode, and the choice is saved with the other settings. It replaces `AUTOPLAY_PLAYLIST` while one is chosen.
 
 #### Games
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useTVBackground } from "@/hooks/useTVBackground";
+import { useJukeboxPlaylist } from "@/hooks/useJukeboxPlaylist";
 import { useGame } from "@/hooks/useGame";
 import { useGameExclusions } from "@/hooks/useGameExclusions";
 import { MobileAdminInterface } from "@/components/mobile/MobileAdminInterface";
@@ -30,6 +31,7 @@ export default function AdminPage() {
     reorderQueue,
   } = useWebSocket();
   const tvBackground = useTVBackground(socket);
+  const jukeboxPlaylist = useJukeboxPlaylist(socket);
   const game = useGame(socket);
   const gameExclusions = useGameExclusions(socket);
 
@@ -96,6 +98,7 @@ export default function AdminPage() {
       appMode={appMode}
       onModeChange={changeAppMode}
       tvBackground={tvBackground}
+      jukeboxPlaylist={jukeboxPlaylist}
       game={game}
       gameExclusions={gameExclusions}
       onSkip={skipSong}

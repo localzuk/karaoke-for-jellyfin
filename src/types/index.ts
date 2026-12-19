@@ -21,6 +21,8 @@ export type {
   QueueOperationResult,
   AppMode,
   TVBackgroundChoice,
+  JukeboxPlaylistChoice,
+  JukeboxPlaylistStatus,
   KaraokeSession,
   ConnectedUser,
   HostControls,

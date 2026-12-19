@@ -11,6 +11,7 @@ import {
 import { Cog6ToothIcon } from "@heroicons/react/24/outline";
 import type { GameControl } from "@/hooks/useGame";
 import type { TVBackgroundControl } from "./admin/AdminBackgroundSelector";
+import type { JukeboxPlaylistControl } from "@/hooks/useJukeboxPlaylist";
 import { AdminPlaybackTab } from "./admin/AdminPlaybackTab";
 import { AdminQueueTab } from "./admin/AdminQueueTab";
 import { AdminEmergencyTab } from "./admin/AdminEmergencyTab";
@@ -31,6 +32,7 @@ interface MobileAdminInterfaceProps {
   appMode: AppMode | null;
   onModeChange: (mode: AppMode) => void;
   tvBackground: TVBackgroundControl;
+  jukeboxPlaylist?: JukeboxPlaylistControl;
   game: GameControl;
   gameExclusions: GameExclusionsControl;
   onSkip: () => void;
@@ -50,6 +52,7 @@ export function MobileAdminInterface({
   appMode,
   onModeChange,
   tvBackground,
+  jukeboxPlaylist,
   game,
   gameExclusions,
   onSkip,
@@ -102,6 +105,7 @@ export function MobileAdminInterface({
             appMode={appMode}
             onModeChange={onModeChange}
             tvBackground={tvBackground}
+            jukeboxPlaylist={jukeboxPlaylist}
             onSkip={onSkip}
             onPlaybackControl={onPlaybackControl}
           />

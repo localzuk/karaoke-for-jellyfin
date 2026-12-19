@@ -8,6 +8,8 @@ import {
   type TVBackgroundControl,
 } from "./AdminBackgroundSelector";
 import { AdminLyricsOffset } from "./AdminLyricsOffset";
+import { AdminJukeboxPlaylist } from "./AdminJukeboxPlaylist";
+import type { JukeboxPlaylistControl } from "@/hooks/useJukeboxPlaylist";
 
 interface AdminPlaybackTabProps {
   currentSong: QueueItem | null;
@@ -16,6 +18,7 @@ interface AdminPlaybackTabProps {
   appMode: AppMode | null;
   onModeChange: (mode: AppMode) => void;
   tvBackground: TVBackgroundControl;
+  jukeboxPlaylist?: JukeboxPlaylistControl;
   onSkip: () => void;
   onPlaybackControl: (command: PlaybackCommand) => void;
 }
@@ -27,6 +30,7 @@ export function AdminPlaybackTab({
   appMode,
   onModeChange,
   tvBackground,
+  jukeboxPlaylist,
   onSkip,
   onPlaybackControl,
 }: AdminPlaybackTabProps) {
@@ -59,6 +63,10 @@ export function AdminPlaybackTab({
       />
 
       <AdminModeSelector mode={appMode} onModeChange={onModeChange} />
+
+      {appMode === "jukebox" && jukeboxPlaylist && (
+        <AdminJukeboxPlaylist {...jukeboxPlaylist} />
+      )}
 
       <AdminBackgroundSelector {...tvBackground} />
 

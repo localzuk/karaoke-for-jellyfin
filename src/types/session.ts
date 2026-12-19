@@ -71,3 +71,21 @@ export interface SessionSettings {
   crossfadeEnabled: boolean;
   crossfadeDuration: number; // seconds
 }
+
+/** The playlist that plays in Jukebox mode when nobody has queued a song. */
+export interface JukeboxPlaylistChoice {
+  playlistId: string;
+  name: string;
+  shuffle: boolean;
+  /** Start again at the end, so it plays forever. */
+  loop: boolean;
+}
+
+/** The choice, and how far through the playlist it has got. */
+export interface JukeboxPlaylistStatus extends JukeboxPlaylistChoice {
+  /** Songs queued so far on this pass through the playlist. */
+  played: number;
+  total: number;
+  /** Every song has been queued and it doesn't loop. */
+  finished: boolean;
+}

@@ -6,6 +6,12 @@ const next = require("next");
 const { Server } = require("socket.io");
 const fetch = require("node-fetch");
 const { handleSendReaction } = require("./server/reactions");
+const {
+  createJukeboxPlaylist,
+  removeWaitingPlaylistSongs,
+  aheadOfWaitingPlaylistSong,
+} = require("./server/jukebox-playlist");
+const { registerJukeboxPlaylist } = require("./server/jukebox-playlist-socket");
 const { createGame } = require("./server/game/engine");
 const { createGameExclusions } = require("./server/game/exclusions");
 const { createGameSources } = require("./server/game/sources");
@@ -279,15 +285,31 @@ app.prepare().then(() => {
     );
   }
 
-  // Fill an empty queue from the autoplay playlist and tell clients about it.
-  // The TV display's existing autoplay then starts the first song.
+  // Fill an empty queue from a playlist and tell clients about it: in
+  // Jukebox mode the one chosen on the admin page, if any, otherwise the
+  // AUTOPLAY_PLAYLIST. The TV display's existing autoplay then starts it.
+  const usesJukeboxPlaylist = () =>
+    appMode.get() === "jukebox" && jukeboxPlaylist.get() !== null;
   const refillQueueFromPlaylist = async () => {
     const session = currentSession;
-    const added = await autoplayPlaylist.refillIfEmpty(session);
+    const jukebox = usesJukeboxPlaylist();
+    const added = jukebox
+      ? await jukeboxPlaylist.topUp(session)
+      : await autoplayPlaylist.refillIfEmpty(session);
     if (added.length > 0 && currentSession === session) {
       io.to(session.id || "main-session").emit("queue-updated", session.queue);
     }
+    if (jukebox) io.emit("jukebox-playlist", jukeboxPlaylist.status());
     return added;
+  };
+  // After the host changes the playlist or leaves Jukebox mode, its waiting
+  // song makes way, and the new choice starts if nothing else is playing
+  const replaceWaitingPlaylistSong = async () => {
+    const session = currentSession;
+    if (removeWaitingPlaylistSongs(session)) {
+      io.to(session.id || "main-session").emit("queue-updated", session.queue);
+    }
+    await refillQueueFromPlaylist();
   };
 
   const settings = createSettings({
@@ -297,6 +319,14 @@ app.prepare().then(() => {
   });
   const appMode = createAppMode({ settings });
   const tvBackground = createTVBackground({ settings });
+  const jukeboxPlaylist = createJukeboxPlaylist({
+    settings,
+    fetchPlaylistSongs: createPlaylistSongFetcher({
+      appBaseUrl: `http://${hostname}:${port}`,
+      jellyfinUrl: process.env.JELLYFIN_SERVER_URL,
+      apiKey: process.env.JELLYFIN_API_KEY,
+    }),
+  });
   // Read by the API routes (src/lib/appMode.ts) to decide which songs to list
   globalThis.getKaraokeAppMode = appMode.get;
 
@@ -398,6 +428,13 @@ app.prepare().then(() => {
       socket,
       tvBackground,
       isInSession: () => connectedUsers.has(socket.id),
+    });
+    registerJukeboxPlaylist({
+      io,
+      socket,
+      jukeboxPlaylist,
+      isInSession: () => connectedUsers.has(socket.id),
+      onChange: replaceWaitingPlaylistSong,
     });
     registerGame({
       io,
@@ -629,7 +666,11 @@ app.prepare().then(() => {
         currentSession.queue.splice(position, 0, queueItem);
       } else {
         const fairIndex = getFairInsertionIndex(currentSession.queue, user.id);
-        currentSession.queue.splice(fairIndex, 0, queueItem);
+        // The jukebox playlist's waiting song always lets phones go first
+        const index = usesJukeboxPlaylist()
+          ? aheadOfWaitingPlaylistSong(currentSession.queue, fairIndex)
+          : fairIndex;
+        currentSession.queue.splice(index, 0, queueItem);
       }
 
       // Update positions
@@ -1092,6 +1133,10 @@ app.prepare().then(() => {
         console.log("App mode set to:", mode);
         if (mode === "games") pauseForGames();
         else if (wasGames) game.stop();
+        // The jukebox playlist only plays in Jukebox mode
+        if (jukeboxPlaylist.get()) {
+          replaceWaitingPlaylistSong();
+        }
         io.emit("app-mode-changed", mode);
       }
     });
